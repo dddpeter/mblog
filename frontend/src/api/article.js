@@ -1,0 +1,93 @@
+import apiClient from '../plugins/axios.js'
+
+/**
+ * 文章管理相关API服务
+ */
+export const articleAPI = {
+  /**
+   * 获取所有文章列表
+   * @returns {Promise} 文章列表响应
+   */
+  getAllArticles() {
+    return apiClient.get('/articles')
+  },
+
+  /**
+   * 根据关键词搜索文章
+   * @param {string} keyword - 搜索关键词
+   * @returns {Promise} 搜索结果响应
+   */
+  searchArticles(keyword) {
+    return apiClient.get(`/articles/search?keyword=${encodeURIComponent(keyword)}`)
+  },
+
+  /**
+   * 获取文章统计信息
+   * @returns {Promise} 文章统计响应
+   */
+  getArticleStats() {
+    return apiClient.get('/articles/stats')
+  },
+
+  /**
+   * 根据ID获取文章信息
+   * @param {number} id - 文章ID
+   * @returns {Promise} 文章信息响应
+   */
+  getArticleById(id) {
+    return apiClient.get(`/articles/${id}`)
+  },
+
+  /**
+   * 创建新文章
+   * @param {Object} articleData - 文章数据
+   * @param {string} articleData.title - 文章标题
+   * @param {string} articleData.content - 文章内容
+   * @param {string} articleData.summary - 文章摘要
+   * @param {string} articleData.status - 文章状态 (DRAFT/PUBLISHED/ARCHIVED)
+   * @param {number} articleData.authorId - 作者ID
+   * @returns {Promise} 创建响应
+   */
+  createArticle(articleData) {
+    return apiClient.post('/articles', articleData)
+  },
+
+  /**
+   * 更新文章信息
+   * @param {number} id - 文章ID
+   * @param {Object} articleData - 更新的文章数据
+   * @returns {Promise} 更新响应
+   */
+  updateArticle(id, articleData) {
+    return apiClient.put(`/articles/${id}`, articleData)
+  },
+
+  /**
+   * 发布文章
+   * @param {number} id - 文章ID
+   * @returns {Promise} 发布响应
+   */
+  publishArticle(id) {
+    return apiClient.put(`/articles/${id}/publish`)
+  },
+
+  /**
+   * 归档文章
+   * @param {number} id - 文章ID
+   * @returns {Promise} 归档响应
+   */
+  archiveArticle(id) {
+    return apiClient.put(`/articles/${id}/archive`)
+  },
+
+  /**
+   * 删除文章
+   * @param {number} id - 文章ID
+   * @returns {Promise} 删除响应
+   */
+  deleteArticle(id) {
+    return apiClient.delete(`/articles/${id}`)
+  }
+}
+
+export default articleAPI

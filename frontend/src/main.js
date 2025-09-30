@@ -1,0 +1,121 @@
+import { createApp } from 'vue'
+import { createRouter, createWebHistory } from 'vue-router'
+import { createStore } from 'vuex'
+import App from './App.vue'
+import './styles/index.css'
+import Home from './components/Home.vue'
+import About from './components/About.vue'
+import Login from './components/Login.vue'
+import AdminLayout from './components/AdminLayout.vue'
+import Dashboard from './components/Dashboard.vue'
+import ArticleManagement from './components/ArticleManagement.vue'
+import UserManagement from './components/UserManagement.vue'
+import { authAPI } from './api/auth.js'
+
+// 将apiClient挂载到Vue原型上，方便在组件中使用
+import { createApp as createVueApp } from 'vue'
+
+const routes = [
+  { path: '/', component: Home },
+  { path: '/about', component: About },
+  { path: '/login', component: Login },
+  { 
+    path: '/admin', 
+    component: AdminLayout,
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', redirect: '/admin/dashboard' },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'articles', component: ArticleManagement },
+      { path: 'users', component: UserManagement, meta: { requiresAdmin: true } }
+    ]
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+const store = createStore({
+  state: {
+    user: null,
+    isInitialized: false
+  },
+  mutations: {
+    setUser(state, user) {
+      state.user = user
+    },
+    clearUser(state) {
+      state.user = null
+    },
+    setInitialized(state, initialized) {
+      state.isInitialized = initialized
+    }
+  },
+  actions: {
+    async initializeAuth({ commit, dispatch }) {
+      try {
+        const token = localStorage.getItem('jwt_token')
+        console.log('🔐 初始化认证状态，token存在:', !!token)
+        
+        if (!token) {
+          console.log('❌ 未找到JWT token，用户未登录')
+          commit('setInitialized', true)
+          return
+        }
+        
+        console.log('🔍 验证JWT token...')
+            const response = await authAPI.getCurrentUser()
+        
+        if (response.data.success && response.data.user) {
+          console.log('✅ JWT token验证成功，用户:', response.data.user.username)
+          commit('setUser', response.data.user)
+        } else {
+          console.log('❌ 服务器返回无效用户数据')
+          localStorage.removeItem('jwt_token')
+        }
+      } catch (error) {
+        console.log('❌ 认证初始化错误:', error.message)
+        localStorage.removeItem('jwt_token')
+      } finally {
+        console.log('✅ 认证状态初始化完成')
+        commit('setInitialized', true)
+      }
+    }
+  },
+  getters: {
+    isLoggedIn: state => !!state.user,
+    isAdmin: state => state.user && state.user.isAdmin
+  }
+})
+
+// 路由守卫
+router.beforeEach(async (to, from, next) => {
+  // 等待认证状态初始化完成
+  if (!store.state.isInitialized) {
+    await store.dispatch('initializeAuth')
+  }
+  
+  // 检查是否需要认证
+  if (to.meta.requiresAuth && !store.state.user) {
+    next('/login')
+  } else if (to.meta.requiresAdmin && (!store.state.user || !store.state.user.isAdmin)) {
+    next('/admin/dashboard')
+  } else {
+    next()
+  }
+})
+
+const app = createApp(App)
+app.use(router)
+app.use(store)
+    app.config.globalProperties.$api = { auth: authAPI }
+
+// 在应用挂载前初始化认证状态
+async function initializeApp() {
+  await store.dispatch('initializeAuth')
+  app.mount('#app')
+}
+
+initializeApp()
