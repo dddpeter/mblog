@@ -410,9 +410,13 @@ export default {
         const response = await userAPI.deleteUser(id)
         if (response.data.success) {
           this.loadUsers()
+          alert('用户删除成功！')
+        } else {
+          alert('删除失败: ' + (response.data.error || '未知错误'))
         }
       } catch (error) {
         console.error('删除用户失败:', error)
+        alert('删除失败: ' + (error.response?.data?.error || error.message))
       }
     },
     

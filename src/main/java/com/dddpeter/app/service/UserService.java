@@ -3,6 +3,7 @@ package com.dddpeter.app.service;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.dddpeter.app.entity.User;
 import com.dddpeter.app.mapper.UserMapper;
+import com.dddpeter.app.mapper.ArticleMapper;
 import com.dddpeter.app.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,9 @@ public class UserService {
     
     @Autowired
     private UserMapper userMapper;
+    
+    @Autowired
+    private ArticleMapper articleMapper;
     
     public List<User> getAllUsers() {
         return userMapper.selectList(null);
@@ -96,6 +100,18 @@ public class UserService {
         if (user == null) {
             throw new RuntimeException("用户不存在，ID: " + id);
         }
+        
+        // 检查是否有文章引用该用户
+        // 如果有文章，可以选择：
+        // 1. 删除该用户的所有文章
+        // 2. 将文章的作者ID设为null或设置为其他用户
+        // 3. 不允许删除有文章的用户
+        
+        // 这里选择方案3：不允许删除有文章的用户
+        if (articleMapper.countByAuthorId(id) > 0) {
+            throw new RuntimeException("该用户有发布的文章，无法删除。请先删除或转移该用户的所有文章。");
+        }
+        
         userMapper.deleteById(id);
     }
     

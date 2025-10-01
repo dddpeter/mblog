@@ -1,22 +1,41 @@
 <template>
   <div class="home">
     <div class="hero">
-      <h1>欢迎使用 Spring Boot + Vue 应用</h1>
-      <p class="subtitle">这是一个前后端不分离的现代化 Web 应用</p>
+      <h1>烈焰之雨的Blog</h1>
+      <p class="subtitle">分享技术，记录生活</p>
     </div>
     
-    <div class="features">
-      <div class="feature-card">
-        <h3>🚀 快速开发</h3>
-        <p>使用 Vite 提供极速的开发体验</p>
+    <div class="articles-section">
+      <h2>最新文章</h2>
+      <div v-if="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <p>加载中...</p>
       </div>
-      <div class="feature-card">
-        <h3>⚡ 高性能</h3>
-        <p>Spring Boot 后端 + Vue 3 前端</p>
+      <div v-else-if="articles.length === 0" class="no-articles">
+        <p>暂无文章发布</p>
       </div>
-      <div class="feature-card">
-        <h3>🔧 易于部署</h3>
-        <p>前后端打包在一起，部署简单</p>
+      <div v-else class="articles-grid">
+        <div 
+          v-for="article in publishedArticles" 
+          :key="article.id" 
+          class="article-card"
+          @click="viewArticle(article)"
+        >
+          <div class="article-header">
+            <h3 class="article-title">{{ article.title }}</h3>
+            <span class="article-status published">已发布</span>
+          </div>
+          <div class="article-meta">
+            <span class="author">作者：{{ getAuthorName(article.authorId) }}</span>
+            <span class="date">{{ formatDate(article.createdAt) }}</span>
+          </div>
+          <div class="article-content">
+            {{ article.content.substring(0, 150) }}{{ article.content.length > 150 ? '...' : '' }}
+          </div>
+          <div class="article-footer">
+            <button class="read-more-btn">阅读更多</button>
+          </div>
+        </div>
       </div>
     </div>
     
@@ -34,25 +53,6 @@
         </button>
       </div>
     </div>
-    
-    <div class="api-test">
-      <h3>数据库 API 测试</h3>
-      <div class="test-buttons">
-        <button @click="testApi" :disabled="loading" class="test-btn">
-          {{ loading ? '测试中...' : '测试基础 API' }}
-        </button>
-        <button @click="testUsers" :disabled="loading" class="test-btn">
-          {{ loading ? '测试中...' : '测试用户 API' }}
-        </button>
-        <button @click="testArticles" :disabled="loading" class="test-btn">
-          {{ loading ? '测试中...' : '测试文章 API' }}
-        </button>
-      </div>
-      <div v-if="apiResponse" class="api-response">
-        <h4>API 响应：</h4>
-        <pre>{{ apiResponse }}</pre>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -65,45 +65,58 @@ export default {
   data() {
     return {
       loading: false,
-      apiResponse: null
+      articles: [],
+      users: []
     }
   },
+  computed: {
+    publishedArticles() {
+      return this.articles.filter(article => article.status === 'PUBLISHED')
+    }
+  },
+  async mounted() {
+    await this.loadArticles()
+    await this.loadUsers()
+  },
   methods: {
-        async testApi() {
-          this.loading = true
-          try {
-            const response = await fetch('/api/')
-            this.apiResponse = await response.text()
-          } catch (error) {
-            this.apiResponse = `错误: ${error.message}`
-          } finally {
-            this.loading = false
-          }
-        },
+    async loadArticles() {
+      this.loading = true
+      try {
+        const response = await articleAPI.getAllArticles()
+        if (response.data.success) {
+          this.articles = response.data.data
+        }
+      } catch (error) {
+        console.error('加载文章失败:', error)
+      } finally {
+        this.loading = false
+      }
+    },
 
-        async testUsers() {
-          this.loading = true
-          try {
-            const response = await userAPI.getAllUsers()
-            this.apiResponse = response.data
-          } catch (error) {
-            this.apiResponse = `错误: ${error.message}`
-          } finally {
-            this.loading = false
-          }
-        },
+    async loadUsers() {
+      try {
+        const response = await userAPI.getAllUsers()
+        if (response.data.success) {
+          this.users = response.data.data
+        }
+      } catch (error) {
+        console.error('加载用户失败:', error)
+      }
+    },
 
-        async testArticles() {
-          this.loading = true
-          try {
-            const response = await articleAPI.getAllArticles()
-            this.apiResponse = response.data
-          } catch (error) {
-            this.apiResponse = `错误: ${error.message}`
-          } finally {
-            this.loading = false
-          }
-        },
+    getAuthorName(authorId) {
+      const user = this.users.find(u => u.id === authorId)
+      return user ? (user.fullName || user.username) : '未知作者'
+    },
+
+    formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('zh-CN')
+    },
+
+    viewArticle(article) {
+      // 这里可以跳转到文章详情页，暂时显示alert
+      alert(`查看文章：${article.title}\n\n${article.content}`)
+    },
     
     goToLogin() {
       this.$router.push('/login')
@@ -119,51 +132,174 @@ export default {
 <style scoped>
 .home {
   text-align: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
 
 .hero {
   margin-bottom: 3rem;
+  padding: 3rem 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 15px;
+  margin: 0 -1rem 3rem -1rem;
 }
 
 .hero h1 {
-  font-size: 2.5rem;
-  color: #333;
+  font-size: 3rem;
   margin-bottom: 1rem;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
 .subtitle {
-  font-size: 1.2rem;
-  color: #666;
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  margin-bottom: 3rem;
-}
-
-.feature-card {
-  background: white;
-  padding: 2rem;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  transition: transform 0.3s ease;
-}
-
-.feature-card:hover {
-  transform: translateY(-5px);
-}
-
-.feature-card h3 {
   font-size: 1.3rem;
-  margin-bottom: 1rem;
-  color: #333;
+  opacity: 0.9;
+  font-weight: 300;
 }
 
-.feature-card p {
+.articles-section {
+  margin-bottom: 3rem;
+  text-align: left;
+}
+
+.articles-section h2 {
+  font-size: 2rem;
+  color: #333;
+  margin-bottom: 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.articles-section h2::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem;
   color: #666;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.no-articles {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.article-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.article-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.article-header {
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.article-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.article-status {
+  padding: 0.3rem 0.8rem;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.article-status.published {
+  background: #d4edda;
+  color: #155724;
+}
+
+.article-meta {
+  padding: 0 1.5rem 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.article-content {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+  color: #555;
   line-height: 1.6;
+  text-align: justify;
+}
+
+.article-footer {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.read-more-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.read-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 .admin-section {
