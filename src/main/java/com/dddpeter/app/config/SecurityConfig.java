@@ -31,11 +31,30 @@ public class SecurityConfig {
                 .antMatchers("/assets/**").permitAll()
                 .antMatchers("/", "/about", "/login", "/admin", "/admin/**").permitAll()
                 .antMatchers("/*.html", "/*.js", "/*.css", "/*.png", "/*.jpg", "/*.ico").permitAll()
-                // 文章查询接口无需认证
-                .antMatchers("/api/articles", "/api/articles/published", "/api/articles/*", "/api/articles/search").permitAll()
-                .antMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
-                // 其他文章操作需要认证
+                // 文章查询接口无需认证（GET 请求）
+                .antMatchers(org.springframework.http.HttpMethod.GET, 
+                    "/api/articles",
+                    "/api/articles/published",
+                    "/api/articles/page",
+                    "/api/articles/published/page",
+                    "/api/articles/search",
+                    "/api/articles/search/page",
+                    "/api/articles/category/page",
+                    "/api/articles/categories/page",
+                    "/api/articles/*").permitAll()
+                // 字典查询接口无需认证（GET 请求）
+                .antMatchers(org.springframework.http.HttpMethod.GET, 
+                    "/api/dict/categories",
+                    "/api/dict/types",
+                    "/api/dict/types/*",
+                    "/api/dict/data",
+                    "/api/dict/data/*",
+                    "/api/dict/data/type/*").permitAll()
+                // 其他字典操作需要认证（POST、PUT、DELETE）
+                .antMatchers("/api/dict/**").hasAnyRole("USER", "ADMIN")
+                // 其他文章操作需要认证（POST、PUT、DELETE）
                 .antMatchers("/api/articles/**").hasAnyRole("USER", "ADMIN")
+                .antMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
             .and()
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

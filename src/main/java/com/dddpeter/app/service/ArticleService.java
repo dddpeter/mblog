@@ -1,8 +1,11 @@
 package com.dddpeter.app.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dddpeter.app.entity.Article;
 import com.dddpeter.app.entity.Article.ArticleStatus;
-import com.dddpeter.app.mapper.ArticleMapper;
+import com.dddpeter.app.repository.ArticleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,5 +99,80 @@ public class ArticleService {
     
     public long getTotalArticleCount() {
         return articleMapper.selectCount(null);
+    }
+    
+    /**
+     * 分页查询所有文章
+     */
+    public IPage<Article> getArticlesPage(int current, int size) {
+        Page<Article> page = new Page<>(current, size);
+        QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+        queryWrapper.orderByDesc("created_at");
+        return articleMapper.selectPage(page, queryWrapper);
+    }
+    
+    /**
+     * 分页查询已发布文章
+     */
+    public IPage<Article> getPublishedArticlesPage(int current, int size) {
+        Page<Article> page = new Page<>(current, size);
+        QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", ArticleStatus.PUBLISHED)
+                   .orderByDesc("created_at");
+        return articleMapper.selectPage(page, queryWrapper);
+    }
+    
+    /**
+     * 分页搜索文章
+     */
+    public IPage<Article> searchArticlesPage(String keyword, int current, int size) {
+        Page<Article> page = new Page<>(current, size);
+        QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+        queryWrapper.and(wrapper -> wrapper
+            .like("title", keyword)
+            .or()
+            .like("content", keyword))
+            .orderByDesc("created_at");
+        return articleMapper.selectPage(page, queryWrapper);
+    }
+    
+    /**
+     * 分页查询指定分类的文章
+     */
+    public IPage<Article> getArticlesByCategoryPage(String category, int current, int size) {
+        Page<Article> page = new Page<>(current, size);
+        QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", ArticleStatus.PUBLISHED)
+                   .like("categories", category)
+                   .orderByDesc("created_at");
+        return articleMapper.selectPage(page, queryWrapper);
+    }
+    
+    /**
+     * 分页查询指定多个分类的文章
+     * @param categories 分类列表
+     * @param current 当前页码
+     * @param size 每页大小
+     * @return 分页结果
+     */
+    public IPage<Article> getArticlesByCategoriesPage(List<String> categories, int current, int size) {
+        Page<Article> page = new Page<>(current, size);
+        QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", ArticleStatus.PUBLISHED);
+        
+        // 如果有多个分类，使用OR条件查询
+        if (categories != null && !categories.isEmpty()) {
+            queryWrapper.and(wrapper -> {
+                for (int i = 0; i < categories.size(); i++) {
+                    if (i > 0) {
+                        wrapper.or();
+                    }
+                    wrapper.like("categories", categories.get(i));
+                }
+            });
+        }
+        
+        queryWrapper.orderByDesc("created_at");
+        return articleMapper.selectPage(page, queryWrapper);
     }
 }

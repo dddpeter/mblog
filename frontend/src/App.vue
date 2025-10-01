@@ -1,24 +1,250 @@
 <template>
   <div id="app">
-    <nav class="navbar">
-      <div class="nav-brand">
-        <h2>烈焰之雨的Blog</h2>
+    <nav v-if="shouldShowNav" class="navbar">
+      <div class="nav-brand" @click="goToHome">
+        <h2 @click="goToHome">烈焰之雨的Blog</h2>
       </div>
-      <div class="nav-links">
+      
+      <!-- 桌面端导航 -->
+      <div class="nav-links desktop-nav">
         <router-link to="/" class="nav-link">首页</router-link>
+        
+        <!-- 分类下拉菜单 -->
+        <div class="nav-dropdown" @mouseenter="showCategoryMenu = true" @mouseleave="showCategoryMenu = false">
+          <span class="nav-link" :class="{ active: isCategoryActive }">
+            分类
+            <i class="fas fa-caret-down"></i>
+          </span>
+          <div class="dropdown-menu" :class="{ show: showCategoryMenu }">
+            <router-link 
+              v-for="category in categories" 
+              :key="category.dictCode"
+              :to="`/category/${category.dictValue}`" 
+              class="dropdown-item"
+            >
+              <i class="fas fa-tag"></i> {{ category.dictLabel }}
+            </router-link>
+          </div>
+        </div>
+        
+        <div class="nav-dropdown" @mouseenter="showFunMenu = true" @mouseleave="showFunMenu = false">
+          <span class="nav-link" :class="{ active: isFunActive }">
+            趣味
+            <i class="fas fa-caret-down"></i>
+          </span>
+          <div class="dropdown-menu" :class="{ show: showFunMenu }">
+            <router-link to="/fun/game2048" class="dropdown-item">
+              <i class="fas fa-gamepad"></i> 2048游戏
+            </router-link>
+            <router-link to="/fun/qrcode" class="dropdown-item">
+              <i class="fas fa-qrcode"></i> 二维码生成器
+            </router-link>
+          </div>
+        </div>
         <router-link to="/about" class="nav-link">关于</router-link>
       </div>
+      
+      <!-- 移动端菜单按钮 -->
+      <el-button class="mobile-menu-btn" @click="showMobileMenu = true" type="primary" plain circle>
+        <i class="fas fa-bars"></i>
+      </el-button>
     </nav>
     
-    <main class="main-content">
+    <!-- 移动端抽屉菜单 -->
+    <el-drawer
+      v-model="showMobileMenu"
+      direction="rtl"
+      size="280px"
+      class="mobile-drawer"
+    >
+  
+      
+      <div class="custom-mobile-menu">
+        <router-link to="/" class="menu-item" @click="showMobileMenu = false">
+          <i class="fas fa-home"></i>
+          <span>首页</span>
+        </router-link>
+        
+        <div class="menu-group">
+          <div class="menu-item" @click="toggleCategoryMenu">
+            <i class="fas fa-folder"></i>
+            <span>分类</span>
+            <i class="fas fa-chevron-down arrow" :class="{ open: showCategorySubMenu }"></i>
+          </div>
+          <div class="sub-menu" v-show="showCategorySubMenu">
+            <router-link 
+              v-for="category in categories" 
+              :key="category.dictCode"
+              :to="`/category/${category.dictValue}`"
+              class="sub-menu-item"
+              @click="showMobileMenu = false"
+            >
+              <i class="fas fa-tag"></i>
+              <span>{{ category.dictLabel }}</span>
+            </router-link>
+          </div>
+        </div>
+        
+        <div class="menu-group">
+          <div class="menu-item" @click="toggleFunMenu">
+            <i class="fas fa-gamepad"></i>
+            <span>趣味</span>
+            <i class="fas fa-chevron-down arrow" :class="{ open: showFunSubMenu }"></i>
+          </div>
+          <div class="sub-menu" v-show="showFunSubMenu">
+            <router-link to="/fun/game2048" class="sub-menu-item" @click="showMobileMenu = false">
+              <i class="fas fa-th"></i>
+              <span>2048游戏</span>
+            </router-link>
+            <router-link to="/fun/qrcode" class="sub-menu-item" @click="showMobileMenu = false">
+              <i class="fas fa-qrcode"></i>
+              <span>二维码生成器</span>
+            </router-link>
+          </div>
+        </div>
+        
+        <router-link to="/about" class="menu-item" @click="showMobileMenu = false">
+          <i class="fas fa-info-circle"></i>
+          <span>关于</span>
+        </router-link>
+      </div>
+    </el-drawer>
+    
+    <main :class="['main-content', { 'admin-mode': isAdminRoute }]">
       <router-view />
     </main>
+    
+    <!-- 页脚 - 只在非管理界面显示 -->
+    <footer v-if="shouldShowFooter" class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>烈焰之雨的Blog</h4>
+          <p>分享技术，记录生活，探索AI世界的无限可能</p>
+          <div class="social-links">
+            <a href="#" class="social-link"><i class="fas fa-envelope"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+        
+        <div class="footer-section">
+          <h4>快速链接</h4>
+          <ul class="footer-links">
+            <li><router-link to="/">首页</router-link></li>
+            <li><router-link to="/about">关于</router-link></li>
+            <li><a href="#" @click="goToAdmin">管理后台</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h4>技术栈</h4>
+          <ul class="footer-links">
+            <li><a href="#">Spring Boot</a></li>
+            <li><a href="#">Vue.js</a></li>
+            <li><a href="#">MyBatis Plus</a></li>
+            <li><a href="#">SQLite</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-section">
+          <h4>联系信息</h4>
+          <div class="contact-info">
+            <p><i class="fas fa-envelope"></i> dddpeter@example.com</p>
+            <p><i class="fas fa-globe"></i> www.dddpeter.com</p>
+            <p><i class="fas fa-map-marker-alt"></i> 中国·北京</p>
+            <p><i class="fas fa-clock"></i> 工作时间：9:00 - 18:00</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div class="footer-bottom-content">
+          <p>&copy; 2024 烈焰之雨的Blog. 保留所有权利.</p>
+          <div class="footer-bottom-links">
+            <a href="#">隐私政策</a>
+            <a href="#">服务条款</a>
+            <a href="#">Cookie政策</a>
+          </div>
+        </div>
+      </div>
+    </footer>
   </div>
 </template>
 
 <script>
+import { dictAPI } from '@/api/dict'
+import { Menu, HomeFilled, Collection, Ticket, MagicStick, Grid, Picture, InfoFilled } from '@element-plus/icons-vue'
+
 export default {
-  name: 'App'
+  name: 'App',
+  components: {
+    Menu,
+    HomeFilled,
+    Collection,
+    Ticket,
+    MagicStick,
+    Grid,
+    Picture,
+    InfoFilled
+  },
+  data() {
+    return {
+      showFunMenu: false,
+      showCategoryMenu: false,
+      showMobileMenu: false,
+      showCategorySubMenu: false,
+      showFunSubMenu: false,
+      categories: []
+    }
+  },
+  computed: {
+    isFunActive() {
+      return this.$route.path.startsWith('/fun')
+    },
+    isCategoryActive() {
+      return this.$route.path.startsWith('/category')
+    },
+    isAdminRoute() {
+      return this.$route.path.startsWith('/admin')
+    },
+    isPreviewRoute() {
+      return this.$route.path.startsWith('/preview')
+    },
+    shouldShowNav() {
+      return !this.isAdminRoute && !this.isPreviewRoute
+    },
+    shouldShowFooter() {
+      return !this.isAdminRoute && !this.isPreviewRoute
+    }
+  },
+  mounted() {
+    this.loadCategories()
+  },
+  methods: {
+    goToHome() {
+      this.$router.push('/')
+    },
+    goToAdmin() {
+      this.$router.push('/admin')
+    },
+    async loadCategories() {
+      try {
+        const response = await dictAPI.getArticleCategories()
+        if (response.data.success) {
+          this.categories = response.data.data
+        }
+      } catch (error) {
+        console.error('加载分类失败:', error)
+      }
+    },
+    toggleCategoryMenu() {
+      this.showCategorySubMenu = !this.showCategorySubMenu
+    },
+    toggleFunMenu() {
+      this.showFunSubMenu = !this.showFunSubMenu
+    }
+  }
 }
 </script>
 
@@ -43,7 +269,7 @@ body {
 .navbar {
   background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
   color: var(--text-black);
-  padding: 0.5rem 2rem;
+  padding: 0.5rem 5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -51,6 +277,40 @@ body {
   border-bottom: 3px solid;
   border-image: var(--gradient-rainbow) 1;
   position: relative;
+}
+
+/* 移动端菜单按钮 */
+.mobile-menu-btn {
+  display: none;
+  background: transparent !important;
+  border: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.mobile-menu-btn i {
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 1.2rem;
+  filter: drop-shadow(0 0 8px rgba(92, 225, 255, 0.5));
+}
+
+.mobile-menu-btn:hover {
+  background: transparent !important;
+  transform: scale(1.1);
+}
+
+.mobile-menu-btn:hover i {
+  filter: drop-shadow(0 0 12px rgba(92, 225, 255, 0.8));
+}
+
+/* 桌面端导航默认显示 */
+.desktop-nav {
+  display: flex;
 }
 
 .navbar::after {
@@ -136,5 +396,474 @@ body {
   margin: 0 auto;
   width: 100%;
   min-height: calc(100vh - 64px);
+}
+
+.main-content.admin-mode {
+  min-height: 100vh;
+}
+
+/* 移动端抽屉样式 */
+.mobile-drawer :deep(.el-drawer) {
+  background: linear-gradient(135deg, #424549 0%, #2f3136 100%) !important;
+}
+
+.mobile-drawer :deep(.el-drawer)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #424549 0%, #2f3136 100%);
+  z-index: -1;
+}
+
+.mobile-drawer :deep(.el-drawer__header) {
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  position: relative;
+}
+
+
+
+.mobile-drawer :deep(.el-drawer__close-btn) {
+  color: var(--text-white) !important;
+  font-size: 1.5rem !important;
+}
+
+.drawer-header h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 20px rgba(92, 225, 255, 0.5);
+}
+
+.mobile-drawer :deep(.el-drawer__body) {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* 自定义移动端菜单样式 */
+.custom-mobile-menu {
+  padding: 0.5rem;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  margin: 0.25rem 0;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.2);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  position: relative;
+}
+
+.menu-item i {
+  margin-right: 0.75rem;
+  font-size: 1.1rem;
+  min-width: 20px;
+}
+
+.menu-item .arrow {
+  margin-left: auto;
+  margin-right: 0;
+  font-size: 0.9rem;
+  transition: transform var(--transition-normal);
+}
+
+.menu-item .arrow.open {
+  transform: rotate(180deg);
+}
+
+.menu-item:hover {
+  background: rgba(92, 225, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(92, 225, 255, 0.3);
+  transform: translateX(3px);
+}
+
+.menu-item.router-link-active {
+  background: rgba(92, 225, 255, 0.3);
+  font-weight: 700;
+  box-shadow: 0 2px 12px rgba(92, 225, 255, 0.4);
+}
+
+.menu-item.router-link-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gradient-rainbow);
+  border-radius: 3px 0 0 3px;
+}
+
+.menu-group {
+  margin: 0.25rem 0;
+}
+
+.sub-menu {
+  margin: 0.5rem 0 0.5rem 1.5rem;
+  padding: 0.5rem 0;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.sub-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  margin: 0.1rem 0.5rem;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 400;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.1);
+  transition: all var(--transition-normal);
+}
+
+.sub-menu-item i {
+  margin-right: 0.75rem;
+  font-size: 0.95rem;
+  min-width: 18px;
+}
+
+.sub-menu-item:hover {
+  background: rgba(92, 225, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(92, 225, 255, 0.2);
+  transform: translateX(3px);
+}
+
+.sub-menu-item.router-link-active {
+  background: rgba(92, 225, 255, 0.3);
+  font-weight: 600;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 1rem;
+  }
+  
+  .nav-brand h2 {
+    font-size: 1.2rem;
+  }
+  
+  /* 隐藏桌面端导航 */
+  .desktop-nav {
+    display: none !important;
+  }
+  
+  /* 显示移动端菜单按钮 */
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* 下拉菜单样式 */
+.nav-dropdown {
+  position: relative;
+  cursor: pointer;
+}
+
+.nav-dropdown .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.nav-dropdown .nav-link.active {
+  background: var(--gradient-rainbow);
+  color: var(--text-black);
+  font-weight: 700;
+  box-shadow: var(--shadow-glow-rainbow);
+}
+
+.nav-dropdown .nav-link i {
+  font-size: 0.8rem;
+  transition: transform var(--transition-normal);
+}
+
+.nav-dropdown:hover .nav-link i {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  min-width: 200px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+  z-index: 1000;
+  border: 1px solid rgba(92, 225, 255, 0.2);
+}
+
+.dropdown-menu.show {
+  opacity: 1;
+  visibility: visible;
+  margin-top: 0.8rem;
+}
+
+.dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 8px solid rgba(92, 225, 255, 0.2);
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1.2rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all var(--transition-normal);
+  border-bottom: 1px solid rgba(92, 225, 255, 0.1);
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:first-child {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.dropdown-item:last-child {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.dropdown-item:hover {
+  background: linear-gradient(135deg, rgba(92, 225, 255, 0.15) 0%, rgba(125, 82, 244, 0.15) 100%);
+  color: var(--color-primary-light);
+  padding-left: 1.5rem;
+}
+
+.dropdown-item.router-link-active {
+  background: var(--gradient-rainbow);
+  color: var(--text-black);
+  font-weight: 600;
+}
+
+.dropdown-item i {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* 页脚样式 */
+.footer {
+  background: #363a4f;
+  color: var(--text-primary);
+  margin-top: var(--spacing-xl);
+  border-top: 2px solid #7c82a4;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 2rem 1.5rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-section {
+  text-align: center;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.footer-section h4 {
+  font-size: 1.2rem;
+  margin-bottom: var(--spacing-md);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.footer-section p {
+  color: #bdc3c7;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.social-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  justify-content: center;
+}
+
+.social-link {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  background: rgba(79, 193, 255, 0.2);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 1.2rem;
+  transition: all var(--transition-normal);
+  color: var(--color-primary-light);
+}
+
+.social-link i {
+  font-size: 1.2rem;
+}
+
+.social-link:hover {
+  background: var(--gradient-rainbow);
+  color: var(--text-white);
+  transform: translateY(-3px) rotate(5deg) scale(1.1);
+  box-shadow: var(--shadow-glow-rainbow);
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+}
+
+.footer-links li {
+  margin-bottom: 0.5rem;
+}
+
+.footer-links a {
+  color: #bdc3c7;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: #ecf0f1;
+}
+
+.contact-info {
+  flex: 1;
+}
+
+.contact-info p {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-info p i {
+  margin-right: 0.5rem;
+  width: 1rem;
+  text-align: center;
+}
+
+.footer-bottom {
+  padding: 1.5rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-bottom-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-bottom p {
+  color: #bdc3c7;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.footer-bottom-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.footer-bottom-links a {
+  color: #bdc3c7;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.footer-bottom-links a:hover {
+  color: #ecf0f1;
+}
+
+/* 移动端页脚样式 */
+@media (max-width: 768px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    padding: 2rem 1rem;
+    gap: 1rem;
+  }
+  
+  .footer-section {
+    min-height: auto;
+    margin-bottom: 1rem;
+  }
+  
+  .footer-bottom-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+  
+  .footer-bottom-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  .social-links {
+    justify-content: center;
+  }
+  
+  .contact-info p {
+    font-size: 0.85rem;
+  }
 }
 </style>

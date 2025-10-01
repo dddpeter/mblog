@@ -1,13 +1,14 @@
 package com.dddpeter.app.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.dddpeter.app.entity.Article;
-import com.dddpeter.app.entity.Article.ArticleStatus;
 import com.dddpeter.app.service.ArticleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,83 @@ public class ArticleController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(createErrorResponse("获取已发布文章失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询所有文章
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/page")
+    public ResponseEntity<Map<String, Object>> getArticlesPage(
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            IPage<Article> page = articleService.getArticlesPage(current, size);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", page.getRecords());
+            response.put("current", page.getCurrent());
+            response.put("size", page.getSize());
+            response.put("total", page.getTotal());
+            response.put("pages", page.getPages());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取文章分页失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询已发布文章
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/published/page")
+    public ResponseEntity<Map<String, Object>> getPublishedArticlesPage(
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            IPage<Article> page = articleService.getPublishedArticlesPage(current, size);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", page.getRecords());
+            response.put("current", page.getCurrent());
+            response.put("size", page.getSize());
+            response.put("total", page.getTotal());
+            response.put("pages", page.getPages());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取已发布文章分页失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页搜索文章
+     * @param keyword 搜索关键词
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/search/page")
+    public ResponseEntity<Map<String, Object>> searchArticlesPage(
+            @RequestParam String keyword,
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            IPage<Article> page = articleService.searchArticlesPage(keyword, current, size);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", page.getRecords());
+            response.put("current", page.getCurrent());
+            response.put("size", page.getSize());
+            response.put("total", page.getTotal());
+            response.put("pages", page.getPages());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("搜索文章分页失败: " + e.getMessage()));
         }
     }
     
@@ -171,6 +249,62 @@ public class ArticleController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(createErrorResponse("搜索文章失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询指定分类的文章
+     * @param category 分类值
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/category/page")
+    public ResponseEntity<Map<String, Object>> getArticlesByCategoryPage(
+            @RequestParam String category,
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            IPage<Article> page = articleService.getArticlesByCategoryPage(category, current, size);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", page.getRecords());
+            response.put("current", page.getCurrent());
+            response.put("size", page.getSize());
+            response.put("total", page.getTotal());
+            response.put("pages", page.getPages());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取分类文章分页失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询指定多个分类的文章
+     * @param categories 分类列表（逗号分隔）
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/categories/page")
+    public ResponseEntity<Map<String, Object>> getArticlesByCategoriesPage(
+            @RequestParam String categories,
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            // 将逗号分隔的字符串转换为列表
+            List<String> categoryList = Arrays.asList(categories.split(","));
+            IPage<Article> page = articleService.getArticlesByCategoriesPage(categoryList, current, size);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", page.getRecords());
+            response.put("current", page.getCurrent());
+            response.put("size", page.getSize());
+            response.put("total", page.getTotal());
+            response.put("pages", page.getPages());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取多分类文章分页失败: " + e.getMessage()));
         }
     }
     

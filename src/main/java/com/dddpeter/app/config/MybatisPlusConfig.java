@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
 @Configuration
-@MapperScan("com.dddpeter.app.mapper")
+@MapperScan("com.dddpeter.app.repository")
 public class MybatisPlusConfig {
 
     @Autowired

@@ -13,12 +13,75 @@ export const articleAPI = {
   },
 
   /**
+   * 分页获取所有文章
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getArticlesPage(current, size) {
+    return apiClient.get('/articles/page', {
+      params: { current, size }
+    })
+  },
+
+  /**
+   * 分页获取已发布文章
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getPublishedArticlesPage(current, size) {
+    return apiClient.get('/articles/published/page', {
+      params: { current, size }
+    })
+  },
+
+  /**
    * 根据关键词搜索文章
    * @param {string} keyword - 搜索关键词
    * @returns {Promise} 搜索结果响应
    */
   searchArticles(keyword) {
     return apiClient.get(`/articles/search?keyword=${encodeURIComponent(keyword)}`)
+  },
+
+  /**
+   * 分页搜索文章
+   * @param {string} keyword - 搜索关键词
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页搜索结果响应
+   */
+  searchArticlesPage(keyword, current, size) {
+    return apiClient.get('/articles/search/page', {
+      params: { keyword, current, size }
+    })
+  },
+
+  /**
+   * 分页获取指定分类的文章
+   * @param {string} category - 分类值
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getArticlesByCategoryPage(category, current, size) {
+    return apiClient.get('/articles/category/page', {
+      params: { category, current, size }
+    })
+  },
+
+  /**
+   * 分页获取指定多个分类的文章
+   * @param {string} categories - 分类列表（逗号分隔）
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getArticlesByCategoriesPage(categories, current, size) {
+    return apiClient.get('/articles/categories/page', {
+      params: { categories, current, size }
+    })
   },
 
   /**

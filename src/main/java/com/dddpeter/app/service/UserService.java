@@ -2,8 +2,8 @@ package com.dddpeter.app.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.dddpeter.app.entity.User;
-import com.dddpeter.app.mapper.UserMapper;
-import com.dddpeter.app.mapper.ArticleMapper;
+import com.dddpeter.app.repository.UserMapper;
+import com.dddpeter.app.repository.ArticleMapper;
 import com.dddpeter.app.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

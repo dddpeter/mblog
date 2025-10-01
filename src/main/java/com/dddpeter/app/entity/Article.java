@@ -28,6 +28,9 @@ public class Article {
     @TableField("status")
     private ArticleStatus status = ArticleStatus.DRAFT;
     
+    @TableField("categories")
+    private String categories;  // 文章分类，多个用逗号分隔
+    
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     

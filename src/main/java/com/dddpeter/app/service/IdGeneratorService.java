@@ -1,7 +1,7 @@
 package com.dddpeter.app.service;
 
-import com.dddpeter.app.mapper.ArticleMapper;
-import com.dddpeter.app.mapper.UserMapper;
+import com.dddpeter.app.repository.ArticleMapper;
+import com.dddpeter.app.repository.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

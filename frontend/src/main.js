@@ -1,17 +1,30 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createStore } from 'vuex'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
+
 import App from '@/App.vue'
+
+// 设置Element Plus暗色模式
+document.documentElement.classList.add('dark')
 import '@styles/index.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import Home from '@views/public/Home.vue'
 import About from '@views/public/About.vue'
+import CategoryArticles from '@views/public/CategoryArticles.vue'
 import Login from '@views/auth/Login.vue'
 import AdminLayout from '@views/admin/AdminLayout.vue'
 import Dashboard from '@views/admin/Dashboard.vue'
 import ArticleManagement from '@views/admin/ArticleManagement.vue'
 import UserManagement from '@views/admin/UserManagement.vue'
+import CategoryManagement from '@views/admin/CategoryManagement.vue'
 import ArticleDetail from '@views/article/ArticleDetail.vue'
+import ArticlePreview from '@views/article/ArticlePreview.vue'
+import ArticleEdit from '@views/article/ArticleEdit.vue'
+import Game2048Page from '@views/fun/Game2048.vue'
+import QRCodeGeneratorPage from '@views/fun/QRCodeGenerator.vue'
 import { authAPI } from '@api/auth.js'
 
 // 将apiClient挂载到Vue原型上，方便在组件中使用
@@ -20,8 +33,13 @@ import { createApp as createVueApp } from 'vue'
 const routes = [
   { path: '/', component: Home },
   { path: '/about', component: About },
+  { path: '/category/:categoryValue', component: CategoryArticles },
   { path: '/login', component: Login },
   { path: '/article/:id', component: ArticleDetail },
+  { path: '/preview/:id', component: ArticlePreview },
+  { path: '/edit/:id', component: ArticleEdit, meta: { requiresAuth: true } },
+  { path: '/fun/game2048', component: Game2048Page },
+  { path: '/fun/qrcode', component: QRCodeGeneratorPage },
   { 
     path: '/admin', 
     component: AdminLayout,
@@ -30,6 +48,7 @@ const routes = [
       { path: '', redirect: '/admin/dashboard' },
       { path: 'dashboard', component: Dashboard },
       { path: 'articles', component: ArticleManagement },
+      { path: 'categories', component: CategoryManagement },
       { path: 'users', component: UserManagement, meta: { requiresAdmin: true } }
     ]
   }
@@ -113,7 +132,8 @@ router.beforeEach(async (to, from, next) => {
 const app = createApp(App)
 app.use(router)
 app.use(store)
-    app.config.globalProperties.$api = { auth: authAPI }
+app.use(ElementPlus)
+app.config.globalProperties.$api = { auth: authAPI }
 
 // 在应用挂载前初始化认证状态
 async function initializeApp() {

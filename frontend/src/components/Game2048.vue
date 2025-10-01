@@ -1,72 +1,79 @@
 <template>
   <div class="game-2048">
-    <div class="game-header">
-      <h3>2048 游戏</h3>
-      <div class="score-board">
-        <div class="score">
-          <span class="score-label">分数</span>
-          <span class="score-value">{{ score }}</span>
+    <div class="game-layout">
+      <!-- 左侧控制区 -->
+      <div class="game-controls">
+        <div class="game-header">
+          <div class="score-board">
+            <div class="score">
+              <span class="score-label">分数</span>
+              <span class="score-value">{{ score }}</span>
+            </div>
+            <div class="best-score">
+              <span class="score-label">最高分</span>
+              <span class="score-value">{{ bestScore }}</span>
+            </div>
+          </div>
+          <button @click="newGame" class="new-game-btn">新游戏</button>
         </div>
-        <div class="best-score">
-          <span class="score-label">最高分</span>
-          <span class="score-value">{{ bestScore }}</span>
+        
+        <div class="game-info">
+          <p>使用方向键或点击按钮移动方块，相同数字的方块会合并！</p>
         </div>
-      </div>
-      <button @click="newGame" class="new-game-btn">新游戏</button>
-    </div>
-    
-    <div class="game-info">
-      <p>使用方向键或点击按钮移动方块，相同数字的方块会合并！</p>
-    </div>
-    
-    <!-- 方向控制按钮 -->
-    <div class="direction-controls">
-      <button @click="moveUp" class="direction-btn up-btn" :disabled="gameOver">
-        <i class="fas fa-chevron-up"></i>
-      </button>
-      <div class="direction-row">
-        <button @click="moveLeft" class="direction-btn left-btn" :disabled="gameOver">
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <button @click="moveDown" class="direction-btn down-btn" :disabled="gameOver">
-          <i class="fas fa-chevron-down"></i>
-        </button>
-        <button @click="moveRight" class="direction-btn right-btn" :disabled="gameOver">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
-    </div>
-    
-    <div class="game-container" @keydown="handleKeyDown" tabindex="0">
-      <div class="grid">
-        <div 
-          v-for="(row, rowIndex) in grid" 
-          :key="rowIndex" 
-          class="grid-row"
-        >
-          <div 
-            v-for="(cell, colIndex) in row" 
-            :key="colIndex" 
-            class="grid-cell"
-            :class="getCellClass(cell)"
-          >
-            <span v-if="cell !== 0" class="cell-number">{{ cell }}</span>
+        
+        <!-- 方向控制按钮 -->
+        <div class="direction-controls">
+          <button @click="moveUp" class="direction-btn up-btn" :disabled="gameOver">
+            <i class="fas fa-chevron-up"></i>
+          </button>
+          <div class="direction-row">
+            <button @click="moveLeft" class="direction-btn left-btn" :disabled="gameOver">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button @click="moveDown" class="direction-btn down-btn" :disabled="gameOver">
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <button @click="moveRight" class="direction-btn right-btn" :disabled="gameOver">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="game-status">
+          <div v-if="gameWon" class="status-message won">
+            <h4>🎉 恭喜！你赢了！</h4>
+            <p>达到了2048！继续游戏挑战更高分数吧！</p>
+            <button @click="continueGame" class="continue-btn">继续游戏</button>
+          </div>
+          
+          <div v-if="gameOver" class="status-message game-over">
+            <h4>😔 游戏结束</h4>
+            <p>无法继续移动了，再试一次吧！</p>
+            <button @click="newGame" class="restart-btn">重新开始</button>
           </div>
         </div>
       </div>
-    </div>
-    
-    <div class="game-status">
-      <div v-if="gameWon" class="status-message won">
-        <h4>🎉 恭喜！你赢了！</h4>
-        <p>达到了2048！继续游戏挑战更高分数吧！</p>
-        <button @click="continueGame" class="continue-btn">继续游戏</button>
-      </div>
       
-      <div v-if="gameOver" class="status-message game-over">
-        <h4>😔 游戏结束</h4>
-        <p>无法继续移动了，再试一次吧！</p>
-        <button @click="newGame" class="restart-btn">重新开始</button>
+      <!-- 右侧游戏棋盘 -->
+      <div class="game-board">
+        <div class="game-container" @keydown="handleKeyDown" @click="focusGame" tabindex="0" ref="gameContainer">
+          <div class="grid">
+            <div 
+              v-for="(row, rowIndex) in grid" 
+              :key="rowIndex" 
+              class="grid-row"
+            >
+              <div 
+                v-for="(cell, colIndex) in row" 
+                :key="colIndex" 
+                class="grid-cell"
+                :class="getCellClass(cell)"
+              >
+                <span v-if="cell !== 0" class="cell-number">{{ cell }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -88,8 +95,16 @@ export default {
   mounted() {
     this.initGame()
     this.loadBestScore()
+    this.$nextTick(() => {
+      this.focusGame()
+    })
   },
   methods: {
+    focusGame() {
+      if (this.$refs.gameContainer) {
+        this.$refs.gameContainer.focus()
+      }
+    },
     initGame() {
       this.grid = Array(this.size).fill().map(() => Array(this.size).fill(0))
       this.score = 0
@@ -390,22 +405,68 @@ export default {
 
 <style scoped>
 .game-2048 {
-  max-width: 500px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 1rem;
-  height: 100%;
+  padding: 0;
+  background: transparent;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  background: transparent;
+}
+
+.game-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: stretch;
+  height: 100%;
+}
+
+.game-controls {
+  flex: 0 0 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.game-board {
+  flex: 1;
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 15px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 移动端响应式布局 */
+@media (max-width: 768px) {
+  .game-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .game-controls {
+    flex: none;
+    width: 100%;
+  }
+  
+  .game-board {
+    width: 100%;
+  }
 }
 
 .game-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.8rem;
 }
 
 .game-header h3 {
@@ -421,26 +482,33 @@ export default {
 
 .score-board {
   display: flex;
-  gap: 1rem;
+  gap: 0.8rem;
+  width: 100%;
 }
 
 .score, .best-score {
+  flex: 1;
   background: #bbada0;
-  padding: 0.5rem 1rem;
-  border-radius: 5px;
+  border-radius: 8px;
   text-align: center;
   color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1rem;
 }
 
 .score-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 500;
+  margin-bottom: 0.2rem;
 }
 
 .score-value {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: bold;
 }
 
@@ -448,9 +516,9 @@ export default {
   background: #8f7a66;
   color: white;
   border: none;
-  padding: 0.8rem 1.5rem;
+  padding: 0.6rem 1.2rem;
   border-radius: 5px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.3s ease;
@@ -462,9 +530,8 @@ export default {
 
 .game-info {
   text-align: center;
-  margin-bottom: 1rem;
-  color: var(--color-primary-lighter);
-  font-size: 0.9rem;
+  color: #e0e0e0;
+  font-size: 0.85rem;
   font-weight: 500;
 }
 
@@ -474,26 +541,27 @@ export default {
 
 /* 方向控制按钮 */
 .direction-controls {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  justify-content: center;
+  gap: 0.4rem;
 }
 
 .direction-row {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .direction-btn {
-  width: 50px;
-  height: 50px;
+  width: 45px;
+  height: 45px;
   border: 2px solid #bbada0;
   border-radius: 8px;
   background: #faf8ef;
   color: #776e65;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
@@ -524,9 +592,9 @@ export default {
   background: #bbada0;
   border-radius: 10px;
   padding: 10px;
-  margin-bottom: 1rem;
   outline: none;
-  flex: 1;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -535,10 +603,11 @@ export default {
 .grid {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 10px;
   width: 370px;
   height: 370px;
-  margin: 0 auto;
 }
 
 .grid-row {
@@ -585,48 +654,54 @@ export default {
 }
 
 .status-message {
-  background: #2b2d30;
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 15px;
   padding: 2rem;
   margin-bottom: 1rem;
-  border: 1px solid #5a5a5a;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .status-message h4 {
   margin: 0 0 1rem 0;
   font-size: 1.3rem;
-  color: #e8e8e8;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .status-message p {
   margin: 0 0 1rem 0;
-  color: #7cb3ff;
+  color: #e0e0e0;
 }
 
 .won h4 {
-  color: #88c057;
+  color: #97dc99;
+  text-shadow: 0 2px 4px rgba(151, 220, 153, 0.5);
 }
 
 .game-over h4 {
-  color: #0098ff;
+  color: #97dc99;
+  text-shadow: 0 2px 4px rgba(151, 220, 153, 0.5);
 }
 
 .continue-btn, .restart-btn {
-  background: linear-gradient(135deg, #0098ff 0%, #4fc1ff 100%);
+  background: linear-gradient(135deg, #97dc99 0%, #88c057 100%);
   color: #ffffff;
   border: none;
   padding: 0.8rem 1.5rem;
-  border-radius: 5px;
+  border-radius: 8px;
   font-size: 1rem;
   font-weight: bold;
   cursor: pointer;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(151, 220, 153, 0.3);
 }
 
 .continue-btn:hover, .restart-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 122, 204, 0.6);
+  box-shadow: 0 6px 20px rgba(151, 220, 153, 0.5);
 }
 
 @media (max-width: 600px) {

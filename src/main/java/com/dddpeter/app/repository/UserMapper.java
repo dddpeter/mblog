@@ -1,4 +1,4 @@
-package com.dddpeter.app.mapper;
+package com.dddpeter.app.repository;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dddpeter.app.entity.User;

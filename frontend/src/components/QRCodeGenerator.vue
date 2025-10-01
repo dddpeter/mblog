@@ -1,80 +1,89 @@
 <template>
   <div class="qr-generator">
-    <div class="qr-header">
-      <h3><i class="fas fa-qrcode"></i> 个人信息二维码</h3>
-    </div>
-    
-    <div class="qr-form">
-      <div class="form-group">
-        <label for="name">姓名 <span class="required">*</span></label>
-        <input 
-          type="text" 
-          id="name"
-          v-model="qrForm.name" 
-          :class="{ 'error': errors.name }"
-          placeholder="请输入真实姓名"
-          @blur="validateName"
-        />
-        <span v-if="errors.name" class="error-message">{{ errors.name }}</span>
-      </div>
-      
-      <div class="form-group">
-        <label for="idCard">身份证号 <span class="required">*</span></label>
-        <input 
-          type="text" 
-          id="idCard"
-          v-model="qrForm.idCard" 
-          :class="{ 'error': errors.idCard }"
-          placeholder="请输入18位身份证号"
-          @blur="validateIdCard"
-          maxlength="18"
-        />
-        <span v-if="errors.idCard" class="error-message">{{ errors.idCard }}</span>
-      </div>
-      
-      <div class="form-group">
-        <label for="phone">手机号 <span class="required">*</span></label>
-        <input 
-          type="text" 
-          id="phone"
-          v-model="qrForm.phone" 
-          :class="{ 'error': errors.phone }"
-          placeholder="请输入11位手机号"
-          @blur="validatePhone"
-          maxlength="11"
-        />
-        <span v-if="errors.phone" class="error-message">{{ errors.phone }}</span>
-      </div>
-      
-      <button 
-        @click="generateQRCode" 
-        class="generate-btn"
-        :disabled="!isFormValid"
-      >
-        <i class="fas fa-magic"></i> 生成二维码
-      </button>
-    </div>
-    
-    <div class="qr-result">
-      <h4>{{ qrCodeDataUrl ? '生成的二维码' : '二维码预览' }}</h4>
-      <div class="qr-image-container">
-        <div v-if="qrCodeDataUrl" class="qr-image-wrapper">
-          <img :src="qrCodeDataUrl" alt="个人信息二维码" class="qr-image" />
-          <div class="qr-actions">
-            <button @click="downloadQRCode" class="download-btn">
-              <i class="fas fa-download"></i> 下载
-            </button>
-            <button @click="clearQRCode" class="clear-btn">
-              <i class="fas fa-trash"></i> 清除
-            </button>
+    <div class="qr-layout">
+      <!-- 左侧表单区 -->
+      <div class="qr-form-section">
+        <h4 class="section-title">
+          <i class="fas fa-user-edit"></i> 个人信息
+        </h4>
+        <div class="qr-form">
+          <div class="form-group">
+            <label for="name">姓名 <span class="required">*</span></label>
+            <input 
+              type="text" 
+              id="name"
+              v-model="qrForm.name" 
+              :class="{ 'error': errors.name }"
+              placeholder="请输入真实姓名"
+              @blur="validateName"
+            />
+            <span v-if="errors.name" class="error-message">{{ errors.name }}</span>
           </div>
+          
+          <div class="form-group">
+            <label for="idCard">身份证号 <span class="required">*</span></label>
+            <input 
+              type="text" 
+              id="idCard"
+              v-model="qrForm.idCard" 
+              :class="{ 'error': errors.idCard }"
+              placeholder="请输入18位身份证号"
+              @blur="validateIdCard"
+              maxlength="18"
+            />
+            <span v-if="errors.idCard" class="error-message">{{ errors.idCard }}</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="phone">手机号 <span class="required">*</span></label>
+            <input 
+              type="text" 
+              id="phone"
+              v-model="qrForm.phone" 
+              :class="{ 'error': errors.phone }"
+              placeholder="请输入11位手机号"
+              @blur="validatePhone"
+              maxlength="11"
+            />
+            <span v-if="errors.phone" class="error-message">{{ errors.phone }}</span>
+          </div>
+          
+          <button 
+            @click="generateQRCode" 
+            class="generate-btn"
+            :disabled="!isFormValid"
+          >
+            <i class="fas fa-magic"></i> 生成二维码
+          </button>
         </div>
-        <div v-else class="qr-placeholder">
-          <div class="placeholder-icon">
-            <i class="fas fa-qrcode"></i>
+      </div>
+      
+      <!-- 右侧预览区 -->
+      <div class="qr-preview-section">
+        <h4 class="section-title">
+          <i class="fas fa-qrcode"></i> {{ qrCodeDataUrl ? '生成的二维码' : '二维码预览' }}
+        </h4>
+        <div class="qr-result">
+          <div class="qr-image-container">
+            <div v-if="qrCodeDataUrl" class="qr-image-wrapper">
+              <img :src="qrCodeDataUrl" alt="个人信息二维码" class="qr-image" />
+              <div class="qr-actions">
+                <button @click="downloadQRCode" class="download-btn">
+                  <i class="fas fa-download"></i> 下载
+                </button>
+                <button @click="clearQRCode" class="clear-btn">
+                  <i class="fas fa-trash"></i> 清除
+                </button>
+              </div>
+            </div>
+            <div v-else class="qr-placeholder">
+              <div class="placeholder-icon">
+                <i class="fas fa-qrcode"></i>
+              </div>
+              <p class="placeholder-text">填写信息并点击生成按钮</p>
+              <p class="placeholder-subtext">生成您的个人信息二维码</p>
+            </div>
           </div>
-          <p class="placeholder-text">填写信息并点击生成按钮</p>
-          <p class="placeholder-subtext">生成您的个人信息二维码</p>
         </div>
       </div>
     </div>
@@ -243,100 +252,147 @@ export default {
 <style scoped>
 .qr-generator {
   background: transparent;
+  padding: 0;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.qr-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.qr-form-section {
+  flex: 1.2;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 15px;
   padding: 1.5rem;
-  height: 100%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   flex-direction: column;
-  min-height: 600px;
 }
 
-.qr-header {
-  margin-bottom: 1.5rem;
-  text-align: center;
+.qr-preview-section {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
 }
 
-.qr-header h3 {
-  margin: 0;
-  background: var(--gradient-primary);
+/* 移动端响应式布局 */
+@media (max-width: 768px) {
+  .qr-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .qr-form-section,
+  .qr-preview-section {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.section-title {
+  margin: 0 0 1rem 0;
+  background: var(--gradient-rainbow);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
   font-weight: 700;
 }
 
-.qr-header i {
-  color: var(--color-accent-orange);
-  filter: drop-shadow(0 0 8px rgba(255, 152, 0, 0.5));
-  animation: iconBounce 2s ease-in-out infinite;
-}
-
-@keyframes iconBounce {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+.section-title i {
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(92, 225, 255, 0.5));
 }
 
 .qr-form {
-  margin-bottom: 1.5rem;
-  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+  justify-content: space-between;
 }
 
 .form-group {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
   font-weight: 500;
   color: #e8e8e8;
   text-align: left;
+  font-size: 0.9rem;
 }
 
 .required {
-  color: #0098ff;
+  color: #97dc99;
 }
 
 .form-group input {
   width: 100%;
-  padding: 0.75rem;
-  border: 2px solid #5a5a5a;
-  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
   font-size: 0.9rem;
-  transition: border-color 0.3s ease;
+  transition: all 0.3s ease;
   box-sizing: border-box;
-  background: #2b2d30;
-  color: #e8e8e8;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e0e0e0;
+}
+
+.form-group input::placeholder {
+  color: #a0a0a0;
+  opacity: 1;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #0098ff;
+  border-color: #97dc99;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 0 3px rgba(151, 220, 153, 0.2);
 }
 
 .form-group input.error {
-  border-color: #0098ff;
+  border-color: #97dc99;
 }
 
 .error-message {
   display: block;
-  color: #0098ff;
+  color: #97dc99;
   font-size: 0.8rem;
   margin-top: 0.25rem;
 }
 
 .generate-btn {
   width: 100%;
-  padding: 0.75rem;
-  background: linear-gradient(135deg, #0098ff 0%, #4fc1ff 100%);
+  padding: 0.65rem;
+  background: linear-gradient(135deg, #97dc99 0%, #88c057 100%);
   color: #ffffff;
   border: none;
-  border-radius: 6px;
-  font-size: 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -344,11 +400,13 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 15px rgba(151, 220, 153, 0.3);
 }
 
 .generate-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 122, 204, 0.6);
+  box-shadow: 0 6px 20px rgba(151, 220, 153, 0.5);
 }
 
 .generate-btn:disabled {
@@ -358,18 +416,9 @@ export default {
 }
 
 .qr-result {
-  text-align: center;
-  padding-top: 1rem;
-  border-top: 1px solid #5a5a5a;
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-.qr-result h4 {
-  margin: 0 0 1rem 0;
-  color: #e8e8e8;
-  font-size: 1.1rem;
 }
 
 .qr-image-container {
@@ -377,6 +426,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 350px;
 }
 
 .qr-image-wrapper {
@@ -387,16 +437,22 @@ export default {
 }
 
 .qr-image {
-  max-width: 200px;
-  height: auto;
-  border: 2px solid #5a5a5a;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  width: 260px;
+  height: 260px;
+  border: 3px solid rgba(92, 225, 255, 0.3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transition: all var(--transition-normal);
+}
+
+.qr-image:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-glow-rainbow);
 }
 
 .qr-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.6rem;
   justify-content: center;
 }
 
@@ -405,29 +461,31 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  border: 2px dashed #5a5a5a;
-  border-radius: 8px;
-  background: #2b2d30;
-  min-height: 200px;
+  padding: 1.5rem;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  min-height: 260px;
 }
 
 .placeholder-icon {
-  font-size: 3rem;
-  color: #4fc1ff;
-  margin-bottom: 1rem;
+  font-size: 2.5rem;
+  color: #97dc99;
+  margin-bottom: 0.8rem;
 }
 
 .placeholder-text {
-  font-size: 1rem;
-  color: #e8e8e8;
-  margin: 0 0 0.5rem 0;
+  font-size: 0.95rem;
+  color: #e0e0e0;
+  margin: 0 0 0.3rem 0;
   font-weight: 500;
 }
 
 .placeholder-subtext {
-  font-size: 0.9rem;
-  color: #7cb3ff;
+  font-size: 0.85rem;
+  color: #97dc99;
   margin: 0;
 }
 
@@ -444,27 +502,27 @@ export default {
 }
 
 .download-btn {
-  background: #88c057;
+  background: linear-gradient(135deg, #97dc99 0%, #88c057 100%);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 4px 15px rgba(151, 220, 153, 0.3);
 }
 
 .download-btn:hover {
-  background: #4fc1ff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(96, 139, 78, 0.3);
+  box-shadow: 0 6px 20px rgba(151, 220, 153, 0.5);
 }
 
 .clear-btn {
-  background: #0098ff;
+  background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
 }
 
 .clear-btn:hover {
-  background: #4fc1ff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 122, 204, 0.3);
+  box-shadow: 0 6px 20px rgba(108, 117, 125, 0.5);
 }
 
 /* 响应式设计 */
