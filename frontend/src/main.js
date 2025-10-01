@@ -1,16 +1,18 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createStore } from 'vuex'
-import App from './App.vue'
-import './styles/index.css'
-import Home from './components/Home.vue'
-import About from './components/About.vue'
-import Login from './components/Login.vue'
-import AdminLayout from './components/AdminLayout.vue'
-import Dashboard from './components/Dashboard.vue'
-import ArticleManagement from './components/ArticleManagement.vue'
-import UserManagement from './components/UserManagement.vue'
-import { authAPI } from './api/auth.js'
+import App from '@/App.vue'
+import '@styles/index.css'
+import '@fortawesome/fontawesome-free/css/all.min.css'
+import Home from '@views/public/Home.vue'
+import About from '@views/public/About.vue'
+import Login from '@views/auth/Login.vue'
+import AdminLayout from '@views/admin/AdminLayout.vue'
+import Dashboard from '@views/admin/Dashboard.vue'
+import ArticleManagement from '@views/admin/ArticleManagement.vue'
+import UserManagement from '@views/admin/UserManagement.vue'
+import ArticleDetail from '@views/article/ArticleDetail.vue'
+import { authAPI } from '@api/auth.js'
 
 // 将apiClient挂载到Vue原型上，方便在组件中使用
 import { createApp as createVueApp } from 'vue'
@@ -19,6 +21,7 @@ const routes = [
   { path: '/', component: Home },
   { path: '/about', component: About },
   { path: '/login', component: Login },
+  { path: '/article/:id', component: ArticleDetail },
   { 
     path: '/admin', 
     component: AdminLayout,

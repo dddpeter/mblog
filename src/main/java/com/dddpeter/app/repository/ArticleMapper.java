@@ -29,4 +29,7 @@ public interface ArticleMapper extends BaseMapper<Article> {
     
     @Select("SELECT COUNT(*) FROM articles WHERE author_id = #{authorId}")
     Long countByAuthorId(@Param("authorId") Long authorId);
+    
+    @Select("SELECT MAX(id) FROM articles")
+    Long getMaxId();
 }

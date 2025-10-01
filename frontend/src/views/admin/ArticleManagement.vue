@@ -1,10 +1,10 @@
 <template>
-  <Container type="page">
+  <Container type="page" background="white" padding="sm">
       <div class="header">
         <h2>文章管理</h2>
       <div class="header-actions">
         <button @click="showCreateForm = true" class="btn btn-primary">
-          <i class="icon">+</i> 新建文章
+          <i class="fas fa-plus"></i> 新建文章
         </button>
       </div>
     </div>
@@ -40,47 +40,49 @@
         </thead>
         <tbody>
           <tr v-for="article in articles" :key="article.id">
-            <td>{{ article.id }}</td>
+            <td v-tooltip>{{ article.id }}</td>
             <td class="title-cell">
-              <div class="title">{{ article.title }}</div>
-              <div class="content-preview">{{ article.content.substring(0, 100) }}...</div>
+              <div class="title" v-tooltip>{{ article.title }}</div>
+              <div class="content-preview" v-tooltip>{{ article.content.substring(0, 100) }}...</div>
             </td>
-            <td>{{ getAuthorName(article.authorId) }}</td>
+            <td v-tooltip>{{ getAuthorName(article.authorId) }}</td>
             <td>
               <span :class="['status-badge', article.status.toLowerCase()]">
                 {{ getStatusText(article.status) }}
               </span>
             </td>
-            <td>{{ formatDate(article.createdAt) }}</td>
+            <td v-tooltip>{{ formatDate(article.createdAt) }}</td>
             <td class="actions">
-              <button @click="viewArticle(article)" class="btn btn-sm btn-info">查看</button>
+              <button @click="viewArticle(article)" class="btn btn-sm btn-info">
+                <i class="fas fa-eye"></i> 查看
+              </button>
               <button 
                 v-if="canEdit(article)" 
                 @click="editArticle(article)" 
                 class="btn btn-sm btn-warning"
               >
-                编辑
+                <i class="fas fa-edit"></i> 编辑
               </button>
               <button 
                 v-if="article.status === 'DRAFT'" 
                 @click="publishArticle(article.id)" 
                 class="btn btn-sm btn-success"
               >
-                发布
+                <i class="fas fa-paper-plane"></i> 发布
               </button>
               <button 
                 v-if="article.status === 'PUBLISHED'" 
                 @click="archiveArticle(article.id)" 
                 class="btn btn-sm btn-secondary"
               >
-                归档
+                <i class="fas fa-archive"></i> 归档
               </button>
               <button 
                 v-if="canDelete(article)" 
                 @click="deleteArticle(article.id)" 
                 class="btn btn-sm btn-danger"
               >
-                删除
+                <i class="fas fa-trash-alt"></i> 删除
               </button>
             </td>
           </tr>
@@ -170,14 +172,18 @@
 </template>
 
 <script>
-import { articleAPI } from '../api/article.js'
-import { userAPI } from '../api/user.js'
-import Container from './Container.vue'
+import { articleAPI } from '@api/article.js'
+import { userAPI } from '@api/user.js'
+import Container from '@components/Container.vue'
+import tooltip from '@/directives/tooltip'
 
 export default {
   name: 'ArticleManagement',
   components: {
     Container
+  },
+  directives: {
+    tooltip
   },
   data() {
     return {
@@ -376,16 +382,18 @@ export default {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use '@/styles/index-admin.scss' as *;
+
 .article-management {
   width: 100%;
   max-width: 100%;
   overflow: hidden;
 }
 
-/* 确保所有直接子元素不超出容器 */
-.header,
-.filters,
+/* header 和 filters 样式已在 index-admin.scss 中定义 */
+
+/* 确保表格不超出容器 */
 .articles-table {
   width: 100%;
   max-width: 100%;
@@ -393,106 +401,90 @@ export default {
   overflow: hidden;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  gap: 1rem;
-}
-
-.header h2 {
-  color: #333;
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.filters {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.filter-select, .search-input {
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-.search-input {
-  flex: 1;
-  max-width: 300px;
-}
-
 .articles-table {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  border: 1px solid #dee2e6;
 }
 
 .articles-table table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .articles-table th,
 .articles-table td {
-  padding: 1rem;
+  padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border: 1px solid #e9ecef;
+  color: #212529;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .articles-table th {
   background: #f8f9fa;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: #212529;
+  border-bottom: 2px solid #dee2e6;
 }
 
+/* 设置各列宽度 */
+.articles-table th:nth-child(1) { width: 10%; }
+.articles-table th:nth-child(2) { width: 30%; }
+.articles-table th:nth-child(3) { width: 12%; }
+.articles-table th:nth-child(4) { width: 10%; }
+.articles-table th:nth-child(5) { width: 15%; }
+.articles-table th:nth-child(6) { width: 23%; }
+
+/* 按钮样式已在 index-admin.scss 中定义 */
+
 .title-cell {
-  max-width: 300px;
+  overflow: visible !important;
+  white-space: normal !important;
 }
 
 .title {
-  font-weight: 500;
-  margin-bottom: 0.25rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: #212529;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .content-preview {
-  font-size: 0.9rem;
-  color: #666;
+  font-size: 0.8rem;
+  color: #6c757d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status-badge {
   padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .status-badge.draft {
-  background: #fff3cd;
-  color: #856404;
+  background: #e3f2fd;
+  color: #1565c0;
 }
 
 .status-badge.published {
-  background: #d4edda;
-  color: #155724;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .status-badge.archived {
-  background: #f8d7da;
-  color: #721c24;
+  background: #fff3e0;
+  color: #e65100;
 }
 
 .actions {
@@ -522,17 +514,19 @@ export default {
 
 .modal-content {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 600px;
   max-height: 80vh;
   overflow-y: auto;
   padding: 2rem;
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-content h3 {
   margin-bottom: 1.5rem;
-  color: #333;
+  color: #212529;
+  font-weight: 700;
 }
 
 .article-form .form-group {
@@ -542,18 +536,29 @@ export default {
 .article-form label {
   display: block;
   margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #495057;
 }
 
 .article-form input,
 .article-form select,
 .article-form textarea {
   width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
+  padding: 0.65rem;
+  border: 1px solid #ced4da;
   border-radius: 4px;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  background: white;
+  color: #212529;
+  transition: border-color 0.2s;
+}
+
+.article-form input:focus,
+.article-form select:focus,
+.article-form textarea:focus {
+  outline: none;
+  border-color: #0088cc;
+  box-shadow: 0 0 0 2px rgba(0, 136, 204, 0.1);
 }
 
 .article-form textarea {
@@ -577,16 +582,17 @@ export default {
   gap: 2rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #eee;
-  font-size: 0.9rem;
-  color: #666;
+  border-bottom: 1px solid #dee2e6;
+  font-size: 0.85rem;
+  color: #6c757d;
 }
 
 .article-content {
   line-height: 1.6;
-  color: #333;
+  color: #212529;
   white-space: pre-wrap;
   margin-bottom: 2rem;
+  font-size: 0.95rem;
 }
 
 .modal-actions {
@@ -595,37 +601,5 @@ export default {
   justify-content: flex-end;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-  
-  .header h2 {
-    text-align: center;
-  }
-  
-  .header-actions {
-    justify-content: center;
-  }
-  
-  .filters {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  
-  .filter-select,
-  .search-input {
-    width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .header-actions .btn {
-    width: 100%;
-    margin-left: 0;
-  }
-}
+/* 响应式设计已在 index-admin.scss 中定义 */
 </style>

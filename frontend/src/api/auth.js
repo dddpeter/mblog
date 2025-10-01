@@ -1,4 +1,4 @@
-import apiClient from '../plugins/axios.js'
+import apiClient from '@/plugins/axios.js'
 
 /**
  * 认证相关API服务

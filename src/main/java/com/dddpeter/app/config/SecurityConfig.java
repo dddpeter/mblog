@@ -31,7 +31,10 @@ public class SecurityConfig {
                 .antMatchers("/assets/**").permitAll()
                 .antMatchers("/", "/about", "/login", "/admin", "/admin/**").permitAll()
                 .antMatchers("/*.html", "/*.js", "/*.css", "/*.png", "/*.jpg", "/*.ico").permitAll()
+                // 文章查询接口无需认证
+                .antMatchers("/api/articles", "/api/articles/published", "/api/articles/*", "/api/articles/search").permitAll()
                 .antMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
+                // 其他文章操作需要认证
                 .antMatchers("/api/articles/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
             .and()

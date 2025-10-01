@@ -105,7 +105,7 @@
 </template>
 
 <script>
-import { authAPI } from '../api/auth.js'
+import { authAPI } from '@api/auth.js'
 
 export default {
   name: 'Login',
@@ -180,24 +180,29 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 2rem;
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  padding: var(--spacing-lg);
 }
 
 .login-box {
-  background: white;
-  padding: 3rem;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  background: var(--bg-card);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-primary);
   width: 100%;
   max-width: 400px;
 }
 
 .login-box h2 {
   text-align: center;
-  margin-bottom: 2rem;
-  color: #333;
+  margin-bottom: var(--spacing-lg);
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   font-size: 1.8rem;
+  font-weight: 700;
 }
 
 .login-form {
@@ -205,44 +210,66 @@ export default {
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.2rem;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-  color: #333;
+  margin-bottom: var(--spacing-sm);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .form-group input {
   width: 100%;
   padding: 0.8rem;
-  border: 2px solid #e1e5e9;
-  border-radius: 5px;
+  border: 2px solid var(--border-primary);
+  border-radius: var(--radius-sm);
   font-size: 1rem;
-  transition: border-color 0.3s ease;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: border-color var(--transition-normal);
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(0, 152, 255, 0.1);
 }
 
 .login-btn {
   width: 100%;
   padding: 0.8rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--gradient-primary);
+  color: var(--text-white);
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   cursor: pointer;
-  transition: opacity 0.3s ease;
+  transition: all var(--transition-normal);
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--transition-slow);
+}
+
+.login-btn:hover:not(:disabled)::before {
+  left: 100%;
 }
 
 .login-btn:hover:not(:disabled) {
-  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-blue);
 }
 
 .login-btn:disabled {
@@ -251,22 +278,30 @@ export default {
 }
 
 .error-message {
-  color: #e74c3c;
+  color: var(--color-error);
   text-align: center;
-  margin-top: 1rem;
+  margin-top: var(--spacing-md);
   font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .register-link {
   text-align: center;
 }
 
+.register-link p {
+  color: var(--text-secondary);
+}
+
 .register-link a {
-  color: #667eea;
+  color: var(--color-primary-light);
   text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-normal);
 }
 
 .register-link a:hover {
+  color: var(--color-secondary);
   text-decoration: underline;
 }
 
@@ -285,19 +320,26 @@ export default {
 }
 
 .modal-content {
-  background: white;
-  padding: 2rem;
-  border-radius: 10px;
+  background: var(--bg-card);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
   width: 90%;
   max-width: 500px;
   max-height: 80vh;
   overflow-y: auto;
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-content h3 {
-  margin-bottom: 1.5rem;
-  color: #333;
+  margin-bottom: 1.2rem;
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-align: center;
+  font-weight: 700;
+  font-size: 1.5rem;
 }
 
 .register-form {
@@ -314,24 +356,31 @@ export default {
   flex: 1;
   padding: 0.8rem;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   cursor: pointer;
-  transition: opacity 0.3s ease;
+  transition: all var(--transition-normal);
+  font-weight: 600;
 }
 
 .cancel-btn {
   background: #6c757d;
-  color: white;
+  color: var(--text-white);
+}
+
+.cancel-btn:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
 }
 
 .register-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--gradient-secondary);
+  color: var(--text-white);
 }
 
-.cancel-btn:hover, .register-btn:hover:not(:disabled) {
-  opacity: 0.9;
+.register-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-green);
 }
 
 .register-btn:disabled {

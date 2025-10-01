@@ -1,5 +1,5 @@
 <template>
-  <div :class="['container', containerClass]">
+  <div :class="['container', containerClass]" :style="containerStyle">
     <slot></slot>
   </div>
 </template>
@@ -29,14 +29,50 @@ export default {
     },
     /**
      * 背景色
-     * - 'white': 白色背景（默认）
+     * - 'transparent': 透明背景（默认）
+     * - 'white': 白色背景
      * - 'gray': 灰色背景
-     * - 'transparent': 透明背景
+     * - 'dark': 深色背景
+     * - 自定义颜色值（如 '#f0f0f0', 'rgba(0,0,0,0.1)'）
      */
     background: {
       type: String,
-      default: 'white',
-      validator: (value) => ['white', 'gray', 'transparent'].includes(value)
+      default: 'transparent',
+      validator: (value) => {
+        // 允许预设值或任何有效的 CSS 颜色值
+        const presets = ['white', 'gray', 'transparent', 'dark'];
+        return presets.includes(value) || value.startsWith('#') || value.startsWith('rgb') || value.startsWith('hsl');
+      }
+    },
+    /**
+     * 内边距大小
+     * - 'none': 无内边距（0）
+     * - 'xs': 超小（0.25rem）
+     * - 'sm': 小（0.5rem）
+     * - 'md': 中等（1rem，默认）
+     * - 'lg': 大（1.5rem）
+     * - 'xl': 超大（2rem）
+     * - 自定义值（如 '20px', '1.5rem'）
+     */
+    padding: {
+      type: String,
+      default: null // null 表示使用 type 的默认 padding
+    },
+    /**
+     * 外边距大小
+     * - 'none': 无外边距（0）
+     * - 'xs': 超小（0.25rem）
+     * - 'sm': 小（0.5rem）
+     * - 'md': 中等（1rem）
+     * - 'lg': 大（1.5rem）
+     * - 'xl': 超大（2rem）
+     * - 'default': 默认（10px）
+     * - 'auto': 自动居中
+     * - 自定义值（如 '20px', '1.5rem'）
+     */
+    margin: {
+      type: String,
+      default: 'default' // 默认 10px
     },
     /**
      * 布局类型
@@ -67,13 +103,50 @@ export default {
   },
   computed: {
     containerClass() {
-      return {
+      const classes = {
         [`container--${this.type}`]: true,
         'container--bordered': this.bordered,
-        [`container--bg-${this.background}`]: this.background !== 'white',
         [`container--${this.layout}`]: this.layout !== 'block',
         [`container--overflow-${this.overflow}`]: this.overflow !== 'auto'
+      };
+      
+      // 只为预设的背景色添加 class
+      if (['white', 'gray', 'dark'].includes(this.background)) {
+        classes[`container--bg-${this.background}`] = true;
       }
+      
+      // 只为预设的 padding 值添加 class
+      if (this.padding && ['none', 'xs', 'sm', 'md', 'lg', 'xl'].includes(this.padding)) {
+        classes[`container--padding-${this.padding}`] = true;
+      }
+      
+      // 只为预设的 margin 值添加 class
+      if (this.margin && ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'default', 'auto'].includes(this.margin)) {
+        classes[`container--margin-${this.margin}`] = true;
+      }
+      
+      return classes;
+    },
+    
+    containerStyle() {
+      const style = {};
+      
+      // 自定义背景色（非预设值）
+      if (this.background && !['white', 'gray', 'transparent', 'dark'].includes(this.background)) {
+        style.backgroundColor = this.background;
+      }
+      
+      // 自定义 padding（非预设值）
+      if (this.padding && !['none', 'xs', 'sm', 'md', 'lg', 'xl'].includes(this.padding)) {
+        style.padding = this.padding;
+      }
+      
+      // 自定义 margin（非预设值）
+      if (this.margin && !['none', 'xs', 'sm', 'md', 'lg', 'xl', 'default', 'auto'].includes(this.margin)) {
+        style.margin = this.margin;
+      }
+      
+      return style;
     }
   }
 }
@@ -81,20 +154,19 @@ export default {
 
 <style scoped>
 .container {
-  width: 100%;
   box-sizing: border-box;
   display: block;
   overflow: hidden; /* 防止任何溢出 */
   position: relative;
+  margin: 10px; /* 默认外边距 */
+  /* 不设置 width: 100%，让容器自动填充可用空间，减去 margin */
 }
 
 /* 页面容器 - 用于整个页面 */
 .container--page {
-  margin: 0;
+  margin: 0; /* page 类型无外边距 */
   padding: 1rem;
-  background-color: #FFFFFF;
   min-height: calc(100vh - 200px); /* 减去header和footer的高度 */
-  max-width: 100%;
   position: relative;
   box-sizing: border-box;
 }
@@ -102,24 +174,21 @@ export default {
 /* 区块容器 - 用于页面内的区块 */
 .container--section {
   padding: 1.5rem;
-  margin: 0 0 1rem 0;
-  max-width: 100%;
+  margin: 0 0 1rem 0; /* section 类型只有底部外边距 */
   position: relative;
 }
 
 /* 模态框容器 - 用于模态框内容 */
 .container--modal {
   padding: 2rem;
-  margin: 0;
-  max-width: 100%;
+  margin: 0; /* modal 类型无外边距 */
   position: relative;
 }
 
 /* 紧凑容器 - 用于列表、表格等 */
 .container--compact {
   padding: 1rem;
-  margin: 0;
-  max-width: 100%;
+  margin: 0; /* compact 类型无外边距 */
   position: relative;
 }
 
@@ -130,12 +199,16 @@ export default {
 }
 
 /* 背景色样式 */
+.container--bg-white {
+  background-color: white;
+}
+
 .container--bg-gray {
   background-color: #f8f9fa;
 }
 
-.container--bg-transparent {
-  background-color: transparent;
+.container--bg-dark {
+  background-color: #2f3136;
 }
 
 /* 布局工具类 */
@@ -155,12 +228,68 @@ export default {
 
 .container--inline-block {
   display: inline-block;
-  width: auto;
 }
 
 .container--inline-flex {
   display: inline-flex;
-  width: auto;
+}
+
+/* Padding 尺寸控制 */
+.container--padding-none {
+  padding: 0 !important;
+}
+
+.container--padding-xs {
+  padding: 0.25rem !important;
+}
+
+.container--padding-sm {
+  padding: 0.5rem !important;
+}
+
+.container--padding-md {
+  padding: 1rem !important;
+}
+
+.container--padding-lg {
+  padding: 1.5rem !important;
+}
+
+.container--padding-xl {
+  padding: 2rem !important;
+}
+
+/* Margin 尺寸控制 */
+.container--margin-none {
+  margin: 0 !important;
+}
+
+.container--margin-xs {
+  margin: 0.25rem !important;
+}
+
+.container--margin-sm {
+  margin: 0.5rem !important;
+}
+
+.container--margin-md {
+  margin: 1rem !important;
+}
+
+.container--margin-lg {
+  margin: 1.5rem !important;
+}
+
+.container--margin-xl {
+  margin: 2rem !important;
+}
+
+.container--margin-default {
+  margin: 10px !important;
+}
+
+.container--margin-auto {
+  margin: 0 auto !important;
 }
 
 /* 溢出处理 */

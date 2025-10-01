@@ -1,13 +1,13 @@
 <template>
-  <Container type="page">
+  <Container type="page" background="white" padding="sm">
       <div class="header">
         <h2>用户管理</h2>
       <div class="header-actions">
         <button @click="showCreateForm = true" class="btn btn-primary">
-          <i class="icon">+</i> 新建用户
+          <i class="fas fa-plus"></i> 新建用户
         </button>
         <button @click="refreshUsers" class="btn btn-secondary">
-          <i class="icon">🔄</i> 刷新
+          <i class="fas fa-sync-alt"></i> 刷新
         </button>
       </div>
     </div>
@@ -38,10 +38,10 @@
         </thead>
         <tbody>
           <tr v-for="user in users" :key="user.id">
-            <td>{{ user.id }}</td>
-            <td>{{ user.username }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.fullName || '-' }}</td>
+            <td v-tooltip>{{ user.id }}</td>
+            <td v-tooltip>{{ user.username }}</td>
+            <td v-tooltip>{{ user.email }}</td>
+            <td v-tooltip>{{ user.fullName || '-' }}</td>
             <td>
               <span :class="['status-badge', user.canLogin ? 'enabled' : 'disabled']">
                 {{ user.canLogin ? '允许' : '禁止' }}
@@ -52,15 +52,20 @@
                 {{ user.isAdmin ? '是' : '否' }}
               </span>
             </td>
-            <td>{{ formatDate(user.createdAt) }}</td>
+            <td v-tooltip>{{ formatDate(user.createdAt) }}</td>
             <td class="actions">
-              <button @click="viewUser(user)" class="btn btn-sm btn-info">查看</button>
-              <button @click="editUser(user)" class="btn btn-sm btn-warning">编辑</button>
+              <button @click="viewUser(user)" class="btn btn-sm btn-info">
+                <i class="fas fa-eye"></i> 查看
+              </button>
+              <button @click="editUser(user)" class="btn btn-sm btn-warning">
+                <i class="fas fa-edit"></i> 编辑
+              </button>
               <button 
                 v-if="user.canLogin" 
                 @click="toggleLoginPermission(user)" 
                 class="btn btn-sm btn-secondary"
               >
+                <i :class="user.canLogin ? 'fas fa-ban' : 'fas fa-check'"></i>
                 {{ user.canLogin ? '禁用登录' : '启用登录' }}
               </button>
               <button 
@@ -68,6 +73,7 @@
                 @click="toggleAdminPermission(user)" 
                 class="btn btn-sm btn-primary"
               >
+                <i :class="user.isAdmin ? 'fas fa-user-minus' : 'fas fa-user-shield'"></i>
                 {{ user.isAdmin ? '取消管理员' : '设为管理员' }}
               </button>
               <button 
@@ -75,7 +81,7 @@
                 @click="deleteUser(user.id)" 
                 class="btn btn-sm btn-danger"
               >
-                删除
+                <i class="fas fa-trash-alt"></i> 删除
               </button>
             </td>
           </tr>
@@ -210,13 +216,17 @@
 </template>
 
 <script>
-import { userAPI } from '../api/user.js'
-import Container from './Container.vue'
+import { userAPI } from '@api/user.js'
+import Container from '@components/Container.vue'
+import tooltip from '@/directives/tooltip'
 
 export default {
   name: 'UserManagement',
   components: {
     Container
+  },
+  directives: {
+    tooltip
   },
   data() {
     return {
@@ -446,16 +456,18 @@ export default {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use '@/styles/index-admin.scss' as *;
+
 .user-management {
   width: 100%;
   max-width: 100%;
   overflow: hidden;
 }
 
-/* 确保所有直接子元素不超出容器 */
-.header,
-.filters,
+/* header 和 filters 样式已在 index-admin.scss 中定义 */
+
+/* 确保表格不超出容器 */
 .users-table {
   width: 100%;
   max-width: 100%;
@@ -463,71 +475,56 @@ export default {
   overflow: hidden;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  gap: 1rem;
-}
-
-.header h2 {
-  color: #333;
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.filters {
-  margin-bottom: 2rem;
-}
-
-.search-input {
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-  width: 300px;
-}
-
 .users-table {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  border: 1px solid #dee2e6;
 }
 
 .users-table table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .users-table th,
 .users-table td {
-  padding: 1rem;
+  padding: 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border: 1px solid #e9ecef;
+  color: #212529;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .users-table th {
   background: #f8f9fa;
-  font-weight: 600;
-  color: #333;
+  font-weight: 700;
+  color: #212529;
+  border-bottom: 2px solid #dee2e6;
 }
 
+/* 设置各列宽度 */
+.users-table th:nth-child(1) { width: 10%; }
+.users-table th:nth-child(2) { width: 12%; }
+.users-table th:nth-child(3) { width: 18%; }
+.users-table th:nth-child(4) { width: 12%; }
+.users-table th:nth-child(5) { width: 10%; }
+.users-table th:nth-child(6) { width: 8%; }
+.users-table th:nth-child(7) { width: 15%; }
+.users-table th:nth-child(8) { width: 15%; }
+
+/* 按钮样式已在 index-admin.scss 中定义 */
+
+/* 状态徽章 - 使用全局 badge 类 */
 .status-badge {
   padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .status-badge.enabled {
@@ -578,17 +575,19 @@ export default {
 
 .modal-content {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 500px;
   max-height: 80vh;
   overflow-y: auto;
   padding: 2rem;
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-content h3 {
   margin-bottom: 1.5rem;
-  color: #333;
+  color: #212529;
+  font-weight: 700;
 }
 
 .user-form .form-group {
@@ -598,16 +597,25 @@ export default {
 .user-form label {
   display: block;
   margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #495057;
 }
 
 .user-form input {
   width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
+  padding: 0.65rem;
+  border: 1px solid #ced4da;
   border-radius: 4px;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  background: white;
+  color: #212529;
+  transition: border-color 0.2s;
+}
+
+.user-form input:focus {
+  outline: none;
+  border-color: #0088cc;
+  box-shadow: 0 0 0 2px rgba(0, 136, 204, 0.1);
 }
 
 .checkbox-label {
@@ -627,6 +635,7 @@ export default {
   font-size: 0.8rem;
   color: #666;
   font-style: italic;
+  font-weight: 500;
 }
 
 .form-actions {
@@ -650,7 +659,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .detail-row:last-child {
@@ -658,15 +667,16 @@ export default {
 }
 
 .detail-row label {
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #495057;
   min-width: 100px;
 }
 
 .detail-row span {
-  color: #666;
+  color: #212529;
   flex: 1;
   text-align: right;
+  font-weight: 500;
 }
 
 .modal-actions {
@@ -676,40 +686,5 @@ export default {
   margin-top: 2rem;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-  
-  .header h2 {
-    text-align: center;
-  }
-  
-  .header-actions {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  
-  .filters {
-    flex-direction: column;
-  }
-  
-  .search-input {
-    width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .header-actions {
-    flex-direction: column;
-  }
-  
-  .header-actions .btn {
-    width: 100%;
-    margin-left: 0;
-  }
-}
+/* 响应式设计已在 index-admin.scss 中定义 */
 </style>

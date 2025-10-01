@@ -1,4 +1,4 @@
-import apiClient from '../plugins/axios.js'
+import apiClient from '@/plugins/axios.js'
 
 /**
  * 文章管理相关API服务

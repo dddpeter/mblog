@@ -28,4 +28,7 @@ public interface UserMapper extends BaseMapper<User> {
     
     @Select("SELECT * FROM users WHERE created_at >= #{startDate}")
     List<User> findUsersCreatedAfter(@Param("startDate") java.time.LocalDateTime startDate);
+    
+    @Select("SELECT MAX(id) FROM users")
+    Long getMaxId();
 }
