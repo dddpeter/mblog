@@ -40,6 +40,12 @@ spring:
         logic-delete-value: 1
         logic-not-delete-value: 0
     mapper-locations: classpath*:/mapper/**/*.xml
+  
+  # Spring Security 配置
+  security:
+    firewall:
+      strict-http-firewall:
+        enabled: false
 
 # 日志配置
 logging:

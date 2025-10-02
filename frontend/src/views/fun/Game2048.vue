@@ -27,7 +27,6 @@ export default {
   min-height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
 }
 
 .page-header {

@@ -379,6 +379,22 @@ export default {
   display: none;
 }
 
+/* 移动端相关文章样式 */
+@media (max-width: 768px) {
+  .mobile-only {
+    display: block;
+  }
+  
+  .desktop-only {
+    display: none;
+  }
+  
+  .related-articles.mobile-only {
+    width: 100%;
+    margin-top: 2rem;
+  }
+}
+
 /* 文章分类标签样式 */
 .article-categories {
   margin: 1rem 0;

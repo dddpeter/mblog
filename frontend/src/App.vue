@@ -175,6 +175,7 @@
 <script>
 import { dictAPI } from '@/api/dict'
 import { Menu, HomeFilled, Collection, Ticket, MagicStick, Grid, Picture, InfoFilled } from '@element-plus/icons-vue'
+// 动态导入particles.js
 
 export default {
   name: 'App',
@@ -220,6 +221,14 @@ export default {
   },
   mounted() {
     this.loadCategories()
+    this.initParticles()
+    
+    // 监听路由变化
+    this.$watch('$route', (to, from) => {
+      if (from && from.path !== to.path) {
+        this.handleRouteChange(to, from)
+      }
+    })
   },
   methods: {
     goToHome() {
@@ -340,6 +349,225 @@ export default {
       
       // 如果没有找到匹配的，返回默认图标
       return iconMap.default
+    },
+
+    // 加载particles.js脚本
+    loadParticlesScript() {
+      return new Promise((resolve, reject) => {
+        // 检查是否已经加载
+        if (window.particlesJS) {
+          resolve()
+          return
+        }
+
+        // 创建script标签
+        const script = document.createElement('script')
+        script.src = 'https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js'
+        script.onload = () => {
+          console.log('Particles.js CDN加载成功')
+          resolve()
+        }
+        script.onerror = () => {
+          console.error('Particles.js CDN加载失败')
+          reject(new Error('Failed to load particles.js'))
+        }
+        
+        document.head.appendChild(script)
+      })
+    },
+
+    // 初始化particles.js bubble效果
+    async initParticles() {
+      // 只在非管理页面显示粒子背景
+      if (this.isAdminRoute) {
+        console.log('管理页面，跳过粒子背景初始化')
+        return
+      }
+
+      try {
+        console.log('开始初始化Particles.js bubble效果...')
+        
+        // 检查body元素
+        if (!document.body) {
+          console.error('document.body不存在')
+          return
+        }
+
+        // 使用CDN方式加载particles.js
+        if (!window.particlesJS) {
+          await this.loadParticlesScript()
+        }
+        
+        const particles = window.particlesJS
+        
+        // 创建particles容器
+        const particlesContainer = document.createElement('div')
+        particlesContainer.id = 'particles-js'
+        particlesContainer.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 1;
+          pointer-events: none;
+        `
+        document.body.appendChild(particlesContainer)
+
+        // 初始化particles.js
+        particles('particles-js', {
+          particles: {
+            number: {
+              value: 20,
+              density: {
+                enable: true,
+                value_area: 800
+              }
+            },
+            color: {
+              value: '#0f3460'
+            },
+            shape: {
+              type: 'polygon',
+              stroke: {
+                width: 0,
+                color: '#000000'
+              },
+              polygon: {
+                sides: 6
+              }
+            },
+            opacity: {
+              value: 0.8,
+              random: true,
+              anim: {
+                enable: false,
+                speed: 1,
+                opacity_min: 0.3,
+                sync: false
+              }
+            },
+            size: {
+              value: 50,
+              random: true,
+              anim: {
+                enable: false,
+                speed: 40,
+                size_min: 8,
+                sync: false
+              }
+            },
+            line_linked: {
+              enable: false,
+              distance: 150,
+              color: '#ffffff',
+              opacity: 0.4,
+              width: 1
+            },
+            move: {
+              enable: true,
+              speed: 10,
+              direction: 'none',
+              random: false,
+              straight: false,
+              out_mode: 'out',
+              bounce: false,
+              attract: {
+                enable: false,
+                rotateX: 600,
+                rotateY: 1200
+              }
+            }
+          },
+          interactivity: {
+            detect_on: 'canvas',
+            events: {
+              onhover: {
+                enable: true,
+                mode: 'bubble'
+              },
+              onclick: {
+                enable: true,
+                mode: 'push'
+              },
+              resize: true
+            },
+            modes: {
+              grab: {
+                distance: 400,
+                line_linked: {
+                  opacity: 1
+                }
+              },
+              bubble: {
+                distance: 400,
+                size: 40,
+                duration: 2,
+                opacity: 8,
+                speed: 3
+              },
+              repulse: {
+                distance: 200,
+                duration: 0.4
+              },
+              push: {
+                particles_nb: 4
+              },
+              remove: {
+                particles_nb: 2
+              }
+            }
+          },
+          retina_detect: true
+        })
+
+        console.log('Particles.js bubble效果初始化成功')
+        
+      } catch (error) {
+        console.error('Particles.js初始化失败:', error)
+      }
+    },
+
+    // 处理路由变化
+    handleRouteChange(to, from) {
+      const toIsAdmin = to.path.startsWith('/admin')
+      const fromIsAdmin = from.path.startsWith('/admin')
+
+      console.log('路由变化:', { from: from.path, to: to.path, fromIsAdmin, toIsAdmin })
+
+      // 如果从管理页面切换到普通页面，需要初始化粒子背景
+      if (fromIsAdmin && !toIsAdmin) {
+        console.log('从管理页面切换到普通页面，初始化粒子背景')
+        this.$nextTick(() => {
+          setTimeout(() => {
+            this.initParticles()
+          }, 200)
+        })
+      }
+      // 如果从普通页面切换到管理页面，需要销毁粒子背景
+      else if (!fromIsAdmin && toIsAdmin) {
+        console.log('从普通页面切换到管理页面，销毁粒子背景')
+        this.destroyParticles()
+      }
+    },
+
+    // 销毁粒子效果
+    destroyParticles() {
+      try {
+        const particlesContainer = document.getElementById('particles-js')
+        if (particlesContainer) {
+          particlesContainer.remove()
+          console.log('Particles.js已销毁')
+        }
+        
+        // 清理CDN脚本
+        const particlesScript = document.querySelector('script[src*="particles.js"]')
+        if (particlesScript) {
+          particlesScript.remove()
+        }
+      } catch (error) {
+        console.error('销毁Particles.js失败:', error)
+      }
     }
   }
 }
@@ -352,9 +580,52 @@ export default {
   box-sizing: border-box;
 }
 
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: var(--bg-primary);
+/* body样式已在index.css中定义，这里只保留App特有的样式 */
+
+/* 背景渐变动画 - 移动到全局样式 */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+
+/* Particles.js 样式 */
+#particles-js {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+/* 确保内容层级 */
+#app {
+  position: relative;
+  z-index: 10;
+}
+
+.navbar {
+  position: relative;
+  z-index: 20;
+}
+
+.main-content {
+  position: relative;
+  z-index: 10;
+}
+
+.footer {
+  position: relative;
+  z-index: 10;
 }
 
 #app {
@@ -364,16 +635,22 @@ body {
 }
 
 .navbar {
-  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
-  color: var(--text-black);
+  background: rgba(26, 26, 46, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--text-primary);
   padding: 0.5rem 5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: var(--shadow-md);
-  border-bottom: 3px solid;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(92, 225, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-bottom: 2px solid;
   border-image: var(--gradient-rainbow) 1;
   position: relative;
+  transition: all 0.3s ease;
 }
 
 /* 移动端菜单按钮 */
@@ -413,13 +690,25 @@ body {
 .navbar::after {
   content: '';
   position: absolute;
-  bottom: -3px;
+  bottom: -2px;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2px;
   background: var(--gradient-rainbow);
-  filter: blur(8px);
+  filter: blur(15px);
   opacity: 0.6;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.5;
+    filter: blur(15px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(10px);
+  }
 }
 
 .nav-brand h2 {
@@ -470,9 +759,13 @@ body {
 }
 
 .nav-link:hover {
-  background-color: rgba(92, 225, 255, 0.1);
+  background: linear-gradient(135deg, rgba(92, 225, 255, 0.15) 0%, rgba(125, 82, 244, 0.15) 100%);
   color: var(--color-primary-light);
   transform: translateY(-2px);
+  box-shadow: 
+    0 4px 12px rgba(92, 225, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
 }
 
 .nav-link.router-link-active {
@@ -702,15 +995,20 @@ body {
   left: 50%;
   transform: translateX(-50%);
   margin-top: 0.5rem;
-  background: var(--bg-secondary);
+  background: rgba(26, 26, 46, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(92, 225, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   min-width: 200px;
   opacity: 0;
   visibility: hidden;
   transition: all var(--transition-normal);
   z-index: 1000;
-  border: 1px solid rgba(92, 225, 255, 0.2);
+  border: 1px solid rgba(92, 225, 255, 0.3);
 }
 
 .dropdown-menu.show {
@@ -729,7 +1027,8 @@ body {
   height: 0;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-bottom: 8px solid rgba(92, 225, 255, 0.2);
+  border-bottom: 8px solid rgba(26, 26, 46, 0.85);
+  filter: blur(1px);
 }
 
 .dropdown-item {
@@ -756,9 +1055,11 @@ body {
 }
 
 .dropdown-item:hover {
-  background: linear-gradient(135deg, rgba(92, 225, 255, 0.15) 0%, rgba(125, 82, 244, 0.15) 100%);
+  background: linear-gradient(135deg, rgba(92, 225, 255, 0.2) 0%, rgba(125, 82, 244, 0.2) 100%);
   color: var(--color-primary-light);
   padding-left: 1.5rem;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .dropdown-item.router-link-active {
@@ -775,12 +1076,32 @@ body {
 
 /* 页脚样式 */
 .footer {
-  background: #363a4f;
+  background: rgba(26, 26, 46, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   color: var(--text-primary);
   margin-top: var(--spacing-xl);
-  border-top: 2px solid #7c82a4;
-  box-shadow: var(--shadow-md);
+  border-top: 2px solid;
+  border-image: var(--gradient-rainbow) 1;
+  box-shadow: 
+    0 -8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(92, 225, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
+  transition: all 0.3s ease;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-rainbow);
+  filter: blur(15px);
+  opacity: 0.6;
+  animation: pulse-glow 3s ease-in-out infinite;
 }
 
 .footer-content {
@@ -867,11 +1188,17 @@ body {
 .footer-links a {
   color: #bdc3c7;
   text-decoration: none;
-  transition: color 0.3s ease;
+  transition: all 0.3s ease;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  position: relative;
 }
 
 .footer-links a:hover {
-  color: #ecf0f1;
+  color: var(--color-primary-light);
+  background: linear-gradient(135deg, rgba(92, 225, 255, 0.1) 0%, rgba(125, 82, 244, 0.1) 100%);
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(92, 225, 255, 0.2);
 }
 
 .contact-info {
@@ -923,11 +1250,16 @@ body {
   color: #bdc3c7;
   text-decoration: none;
   font-size: 0.9rem;
-  transition: color 0.3s ease;
+  transition: all 0.3s ease;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
 }
 
 .footer-bottom-links a:hover {
-  color: #ecf0f1;
+  color: var(--color-primary-light);
+  background: linear-gradient(135deg, rgba(92, 225, 255, 0.1) 0%, rgba(125, 82, 244, 0.1) 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(92, 225, 255, 0.2);
 }
 
 /* 移动端页脚样式 */

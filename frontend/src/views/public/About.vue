@@ -36,9 +36,9 @@
               </div>
               <p class="work-position">资深架构师</p>
               <ul class="work-description">
-                <li>设计并实施基于Spring Cloud和Nacos的高效微服务架构</li>
-                <li>负责系统架构设计、技术选型和团队技术指导</li>
-                <li>优化系统性能，提升系统稳定性和可扩展性</li>
+                <li><i class="fa fa-angle-right"></i> 设计并实施基于Spring Cloud和Nacos的高效微服务架构</li>
+                <li><i class="fa fa-angle-right"></i> 负责系统架构设计、技术选型和团队技术指导</li>
+                <li><i class="fa fa-angle-right"></i> 优化系统性能，提升系统稳定性和可扩展性</li>
               </ul>
             </div>
             
@@ -49,9 +49,9 @@
               </div>
               <p class="work-position">技术经理</p>
               <ul class="work-description">
-                <li>负责特性部署、自动化、集成以及本地服务器架构</li>
-                <li>参与系统架构设计和开发流程优化</li>
-                <li>主要使用技术：Spring Cloud、Jenkins、Vue</li>
+                <li><i class="fa fa-angle-right"></i> 负责特性部署、自动化、集成以及本地服务器架构</li>
+                <li><i class="fa fa-angle-right"></i> 参与系统架构设计和开发流程优化</li>
+                <li><i class="fa fa-angle-right"></i> 主要使用技术：Spring Cloud、Jenkins、Vue</li>
               </ul>
             </div>
 
@@ -62,9 +62,9 @@
               </div>
               <p class="work-position">资深架构师 · 信息技术中心</p>
               <ul class="work-description">
-                <li>负责分布式系统架构设计和实施</li>
-                <li>学习应用容器和Kubernetes技术</li>
-                <li>主要技术：Spring Cloud、Nacos、Redis、RDS、MongoDB、Vue、Webpack</li>
+                <li><i class="fa fa-angle-right"></i> 负责分布式系统架构设计和实施</li>
+                <li><i class="fa fa-angle-right"></i> 学习应用容器和Kubernetes技术</li>
+                <li><i class="fa fa-angle-right"></i> 主要技术：Spring Cloud、Nacos、Redis、RDS、MongoDB、Vue、Webpack</li>
               </ul>
             </div>
           </div>
@@ -81,9 +81,9 @@
               </div>
               <p class="project-company">横琴人寿保险有限公司 · 架构师</p>
               <ul class="project-description">
-                <li>负责中台系统架构设计和技术选型</li>
-                <li>建设好商务智能中台、客户中心、用户中心、支付中心等基础服务功能</li>
-                <li>持续迭代优化系统架构和性能</li>
+                <li><i class="fa fa-angle-right"></i> 负责中台系统架构设计和技术选型</li>
+                <li><i class="fa fa-angle-right"></i> 建设好商务智能中台、客户中心、用户中心、支付中心等基础服务功能</li>
+                <li><i class="fa fa-angle-right"></i> 持续迭代优化系统架构和性能</li>
               </ul>
             </div>
 
@@ -94,9 +94,9 @@
               </div>
               <p class="project-company">横琴人寿保险有限公司 · 架构师</p>
               <ul class="project-description">
-                <li>保险行业第一家完成核心系统云化，分布式架构的项目</li>
-                <li>目前已经顺利上线，获得行业认可</li>
-                <li>参考链接：https://www.sohu.com/a/414640668_100278905</li>
+                <li><i class="fa fa-angle-right"></i> 保险行业第一家完成核心系统云化，分布式架构的项目</li>
+                <li><i class="fa fa-angle-right"></i> 目前已经顺利上线，获得行业认可</li>
+                <li><i class="fa fa-angle-right"></i> 参考链接：https://www.sohu.com/a/414640668_100278905</li>
               </ul>
             </div>
           </div>
@@ -160,40 +160,34 @@
         采用前后端不分离的架构，前端构建后直接集成到 Spring Boot 的静态资源目录中。
       </p>
       
-      <div class="tech-stack">
-        <h2>技术栈</h2>
-        <div class="tech-grid">
-          <div class="tech-item">
-            <h3>后端</h3>
-            <ul>
-              <li>Spring Boot 5.3.19</li>
-              <li>Spring Web MVC</li>
-              <li>Jetty 服务器</li>
-              <li>Jackson JSON 处理</li>
-            </ul>
-          </div>
-          <div class="tech-item">
-            <h3>前端</h3>
-            <ul>
-              <li>Vue 3</li>
-              <li>Vue Router 4</li>
-              <li>Vite 构建工具</li>
-              <li>Axios HTTP 客户端</li>
-            </ul>
+      <div class="tech-features-section">
+        <div class="tech-stack">
+          <h2>技术栈</h2>
+          <div class="tech-content">
+            <div class="tech-category">
+              <span class="category-label">后端：</span>
+              <span class="tech-items">Spring Boot 5.3.19, Spring Web MVC, Jetty 服务器, Jackson JSON 处理</span>
+            </div>
+            <div class="tech-category">
+              <span class="category-label">前端：</span>
+              <span class="tech-items">Vue 3, Vue Router 4, Vite 构建工具, Axios HTTP 客户端</span>
+            </div>
           </div>
         </div>
-      </div>
-      
-      <div class="features-list">
-        <h2>主要特性</h2>
-        <ul>
-          <li>✅ 前后端不分离架构</li>
-          <li>✅ 热重载开发体验</li>
-          <li>✅ 现代化 UI 设计</li>
-          <li>✅ 响应式布局</li>
-          <li>✅ 单页应用路由</li>
-          <li>✅ RESTful API 集成</li>
-        </ul>
+        
+        <div class="features-list">
+          <h2>主要特性</h2>
+          <div class="features-content">
+            <div class="feature-category">
+              <span class="category-label">技术：</span>
+              <span class="feature-items">前后端不分离架构, 热重载开发体验, 单页应用路由, RESTful API 集成</span>
+            </div>
+            <div class="feature-category">
+              <span class="category-label">设计：</span>
+              <span class="feature-items">现代化 UI 设计, 响应式布局, 毛玻璃效果, 彩虹渐变</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -357,20 +351,6 @@ export default {
                 padding-left: 20px;
                 font-size: 14px;
               }
-              .work-description li::before {
-                content: "•";
-                color: #4a90e2;
-                font-weight: bold;
-                position: absolute;
-                left: 0;
-              }
-              .project-description li::before {
-                content: "•";
-                color: #7b68ee;
-                font-weight: bold;
-                position: absolute;
-                left: 0;
-              }
               .skills {
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -442,7 +422,6 @@ export default {
 .about {
   max-width: 1000px;
   margin: 0 auto;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
   min-height: 100vh;
   padding: var(--spacing-xl);
 }
@@ -509,11 +488,15 @@ export default {
 }
 
 .resume-name {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin: 0 0 var(--spacing-sm) 0;
   font-size: 2rem;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: none;
 }
 
 .resume-title {
@@ -569,13 +552,17 @@ export default {
 }
 
 .section-title {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0 0 var(--spacing-lg) 0;
   position: relative;
   padding-bottom: var(--spacing-sm);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: none;
 }
 
 .section-title::after {
@@ -669,7 +656,6 @@ export default {
   padding: var(--spacing-xs) 0;
   color: #e0e0e0;
   position: relative;
-  padding-left: 1.2rem;
   transition: all var(--transition-fast);
   font-weight: 500;
 }
@@ -679,16 +665,13 @@ export default {
   transform: translateX(3px);
 }
 
-.work-description li::before {
-  content: "•";
+.work-description li i {
+  margin-right: 0.5rem;
   color: #97dc99;
-  font-weight: bold;
-  position: absolute;
-  left: 0;
   transition: transform var(--transition-fast);
 }
 
-.work-description li:hover::before {
+.work-description li:hover i {
   color: #ffffff;
 }
 
@@ -772,7 +755,6 @@ export default {
   padding: var(--spacing-xs) 0;
   color: #e0e0e0;
   position: relative;
-  padding-left: 1.2rem;
   transition: all var(--transition-fast);
   font-weight: 500;
 }
@@ -782,16 +764,13 @@ export default {
   transform: translateX(3px);
 }
 
-.project-description li::before {
-  content: "•";
+.project-description li i {
+  margin-right: 0.5rem;
   color: #97dc99;
-  font-weight: bold;
-  position: absolute;
-  left: 0;
   transition: transform var(--transition-fast);
 }
 
-.project-description li:hover::before {
+.project-description li:hover i {
   color: #ffffff;
 }
 
@@ -824,13 +803,17 @@ export default {
 }
 
 .skill-category h4 {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0 0 var(--spacing-md) 0;
   position: relative;
   z-index: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: none;
 }
 
 .skill-tags {
@@ -863,22 +846,79 @@ export default {
 }
 
 .resume-header {
-  background: #2c3e50;
-  padding: var(--spacing-lg);
+  background: rgba(26, 26, 46, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: var(--spacing-xl);
   text-align: center;
-  color: white;
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-lg);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(92, 225, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.resume-header:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(92, 225, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.resume-header:hover::before {
+  opacity: 1;
+  filter: blur(6px);
+}
+
+.resume-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-rainbow);
+  filter: blur(8px);
+  opacity: 0.8;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.resume-header::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(92, 225, 255, 0.05) 0%, transparent 70%);
+  animation: rotate 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .resume-header h1 {
-  background: none;
-  -webkit-background-clip: unset;
-  -webkit-text-fill-color: unset;
-  background-clip: unset;
-  color: white;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin: 0 0 var(--spacing-sm) 0;
   font-size: 2.5rem;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: none;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 8px rgba(92, 225, 255, 0.3));
 }
 
 .resume-subtitle {
@@ -886,6 +926,10 @@ export default {
   font-size: 1.1rem;
   opacity: 0.9;
   font-weight: 400;
+  color: var(--text-secondary);
+  position: relative;
+  z-index: 2;
+  letter-spacing: 0.5px;
 }
 
 .resume-content {
@@ -1051,6 +1095,34 @@ export default {
   .skill-tags {
     justify-content: center;
   }
+
+  /* 技术栈和特性响应式 */
+  .tech-features-section {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+  }
+
+  .tech-category {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+
+  .feature-category {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+
+  .category-label {
+    min-width: auto;
+    margin-right: 0;
+  }
+
+  .feature-items {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
 }
 
 .about-content {
@@ -1078,25 +1150,20 @@ export default {
 }
 
 .about-content h1 {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin-bottom: var(--spacing-md);
   font-size: 2.5rem;
   font-weight: 700;
   text-align: center;
   position: relative;
   z-index: 1;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  animation: titlePulse 2s ease-in-out infinite alternate;
+  text-shadow: none;
 }
 
-@keyframes titlePulse {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.02);
-  }
-}
 
 .description {
   font-size: 1.2rem;
@@ -1116,22 +1183,45 @@ export default {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
-.tech-stack {
+.tech-features-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-xl);
   margin-bottom: var(--spacing-xl);
   position: relative;
   z-index: 1;
+  align-items: start;
+}
+
+.tech-stack {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.features-list {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .tech-stack h2 {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin-bottom: var(--spacing-lg);
   font-size: 1.8rem;
   font-weight: 700;
   text-align: center;
   position: relative;
   padding-bottom: var(--spacing-sm);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  animation: bounce 2s ease-in-out infinite;
+  text-shadow: none;
 }
 
 @keyframes bounce {
@@ -1158,103 +1248,60 @@ export default {
   border-radius: var(--radius-sm);
 }
 
-.tech-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.tech-item {
+.tech-content {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   padding: var(--spacing-lg);
   border-radius: var(--radius-md);
   border-left: 5px solid #97dc99;
-  transition: all var(--transition-normal);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  position: relative;
-  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.tech-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, transparent 0%, rgba(92, 225, 255, 0.05) 100%);
-  opacity: 0;
-  transition: opacity var(--transition-normal);
+.tech-category {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+  line-height: 1.6;
 }
 
-.tech-item:hover::before {
-  opacity: 1;
+.tech-category:last-child {
+  margin-bottom: 0;
 }
 
-.tech-item:hover {
-  transform: translateY(-8px) scale(1.05);
-  box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
-  border-left-width: 6px;
-  border-left-color: #28a745;
+.category-label {
+  color: #97dc99;
+  font-weight: 600;
+  font-size: 1rem;
+  min-width: 60px;
+  margin-right: var(--spacing-sm);
+  flex-shrink: 0;
 }
 
-.tech-item h3 {
-  color: #ffffff;
-  margin-bottom: var(--spacing-md);
-  font-size: 1.3rem;
-  font-weight: 700;
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.tech-item ul {
-  list-style: none;
-  padding: 0;
-}
-
-.tech-item li {
-  padding: 0.5rem 0;
+.tech-items {
   color: #e0e0e0;
-  position: relative;
-  padding-left: 1.5rem;
-  transition: all var(--transition-fast);
-  z-index: 1;
-  font-weight: 500;
-  text-align: center;
-}
-
-.tech-item li:hover {
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.tech-item li::before {
-  content: "🚀";
-  font-weight: bold;
-  position: absolute;
-  left: 0;
-  transition: transform var(--transition-fast);
-}
-
-.tech-item li:hover::before {
-  transform: scale(1.3) rotate(10deg);
+  font-size: 0.95rem;
+  flex: 1;
 }
 
 .features-list h2 {
-  color: #ffffff;
+  background: var(--gradient-rainbow);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin-bottom: var(--spacing-lg);
   font-size: 1.8rem;
   font-weight: 700;
   text-align: center;
   position: relative;
   padding-bottom: var(--spacing-sm);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  animation: wiggle 3s ease-in-out infinite;
+  text-shadow: none;
 }
 
 @keyframes wiggle {
@@ -1293,48 +1340,35 @@ export default {
   border-radius: var(--radius-sm);
 }
 
-.features-list ul {
-  list-style: none;
-  padding: 0;
-}
-
-.features-list li {
-  padding: var(--spacing-md) var(--spacing-lg);
-  font-size: 1.2rem;
-  font-weight: 600;
-  transition: all var(--transition-fast);
-  cursor: pointer;
-  position: relative;
-  margin-bottom: var(--spacing-sm);
+.features-content {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
+  padding: var(--spacing-lg);
   border-radius: var(--radius-md);
+  border-left: 5px solid #97dc99;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.feature-category {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+  line-height: 1.6;
+}
+
+.feature-category:last-child {
+  margin-bottom: 0;
+}
+
+.feature-items {
   color: #e0e0e0;
-  border-left: 4px solid #97dc99;
-}
-
-.features-list li:hover {
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  color: #ffffff;
-  border-left-color: #ffffff;
-}
-
-.features-list li::before {
-  content: '✨';
-  position: absolute;
-  left: var(--spacing-sm);
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.2rem;
-  transition: transform var(--transition-fast);
-}
-
-.features-list li:hover::before {
-  transform: translateY(-50%) scale(1.3) rotate(15deg);
+  font-size: 0.95rem;
+  flex: 1;
 }
 </style>
