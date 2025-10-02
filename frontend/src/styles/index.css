@@ -1,5 +1,19 @@
 /* 样式入口文件 - 统一导入所有样式 */
 
+/* 导入组件样式 */
+@import './components/buttons.css';
+@import './components/forms.css';
+@import './components/tables.css';
+@import './components/modals.css';
+
+/* 导入布局样式 */
+@import './layout/container.css';
+
+/* 导入工具类样式 */
+@import './utilities/spacing.css';
+@import './utilities/typography.css';
+@import './utilities/display.css';
+
 /* ============================================
    全局 CSS 变量 - 统一配色系统
    ============================================ */
@@ -94,19 +108,455 @@
   --transition-slow: 0.5s ease;
 }
 
-/* 导入组件样式 */
-@import './components/buttons.css';
-@import './components/forms.css';
-@import './components/tables.css';
-@import './components/modals.css';
+/* ============================================
+   全局字体和基础样式统一
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-/* 导入布局样式 */
-@import './layout/container.css';
+body, html {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+}
 
-  /* 导入工具类样式 */
-  @import './utilities/spacing.css';
-  @import './utilities/typography.css';
-  @import './utilities/display.css';
+/* 统一标题样式 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 统一段落样式 */
+p {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+/* 统一按钮样式 */
+button {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+}
+
+/* 统一输入框样式 */
+input, textarea, select {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ============================================
+   Element Plus 暗色模式 CSS 变量覆盖
+   参考: https://element-plus.org/en-US/guide/dark-mode
+   ============================================ */
+html.dark {
+  /* 基础颜色变量 - 根据官方文档建议 */
+  --el-bg-color: var(--bg-card);
+  --el-bg-color-page: var(--bg-primary);
+  --el-bg-color-overlay: var(--bg-card);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-secondary);
+  --el-text-color-secondary: var(--text-tertiary);
+  --el-text-color-placeholder: var(--text-muted);
+  --el-text-color-disabled: var(--text-muted);
+  --el-border-color: var(--border-primary);
+  --el-border-color-light: var(--border-secondary);
+  --el-border-color-lighter: var(--border-light);
+  --el-border-color-extra-light: var(--border-light);
+  --el-fill-color: var(--bg-secondary);
+  --el-fill-color-light: var(--bg-hover);
+  --el-fill-color-lighter: var(--bg-tertiary);
+  --el-fill-color-extra-light: var(--bg-tertiary);
+  --el-fill-color-blank: transparent;
+  
+  /* 表格相关变量 */
+  --el-table-border-color: var(--border-primary);
+  --el-table-border: 1px solid var(--border-primary);
+  --el-table-bg-color: var(--bg-card);
+  --el-table-tr-bg-color: var(--bg-card);
+  --el-table-expanded-cell-bg-color: var(--bg-secondary);
+  --el-table-header-bg-color: var(--bg-secondary);
+  --el-table-header-text-color: var(--text-primary);
+  --el-table-row-hover-bg-color: var(--bg-hover);
+  --el-table-current-row-bg-color: var(--bg-hover);
+  --el-table-fixed-box-shadow: 0 0 10px rgba(0, 0, 0, 0.12);
+  
+  /* 分页相关变量 */
+  --el-pagination-bg-color: var(--bg-card);
+  --el-pagination-text-color: var(--text-primary);
+  --el-pagination-button-bg-color: var(--bg-card);
+  --el-pagination-button-disabled-bg-color: var(--bg-tertiary);
+  --el-pagination-button-disabled-text-color: var(--text-muted);
+  --el-pagination-hover-color: var(--color-primary);
+  
+  /* 标签相关变量 */
+  --el-tag-bg-color: var(--bg-secondary);
+  --el-tag-border-color: var(--border-primary);
+  --el-tag-text-color: var(--text-primary);
+  --el-tag-success-bg-color: rgba(160, 226, 95, 0.2);
+  --el-tag-success-border-color: var(--color-success);
+  --el-tag-success-text-color: var(--color-success);
+  --el-tag-warning-bg-color: rgba(255, 235, 59, 0.2);
+  --el-tag-warning-border-color: var(--color-warning);
+  --el-tag-warning-text-color: var(--color-warning);
+  --el-tag-danger-bg-color: rgba(255, 64, 129, 0.2);
+  --el-tag-danger-border-color: var(--color-danger);
+  --el-tag-danger-text-color: var(--color-danger);
+  --el-tag-info-bg-color: rgba(0, 180, 255, 0.2);
+  --el-tag-info-border-color: var(--color-primary);
+  --el-tag-info-text-color: var(--color-primary);
+  
+  /* 按钮相关变量 */
+  --el-button-text-color: var(--color-primary);
+  --el-button-hover-text-color: var(--color-primary-light);
+  --el-button-hover-bg-color: rgba(0, 180, 255, 0.1);
+  --el-button-disabled-text-color: var(--text-muted);
+  --el-button-disabled-bg-color: var(--bg-tertiary);
+  --el-button-disabled-border-color: var(--border-secondary);
+  
+  /* 对话框相关变量 */
+  --el-dialog-bg-color: var(--bg-card);
+  --el-dialog-border-color: var(--border-primary);
+  --el-dialog-header-bg-color: var(--bg-secondary);
+  --el-dialog-title-text-color: var(--text-primary);
+  --el-dialog-content-text-color: var(--text-primary);
+  --el-dialog-footer-bg-color: var(--bg-card);
+  
+  /* 卡片相关变量 */
+  --el-card-bg-color: var(--bg-card);
+  --el-card-border-color: var(--border-primary);
+  --el-card-header-bg-color: var(--bg-secondary);
+  --el-card-text-color: var(--text-primary);
+  
+  /* 加载遮罩相关变量 */
+  --el-loading-mask-color: rgba(47, 49, 54, 0.8);
+  
+  /* 空状态相关变量 */
+  --el-empty-text-color: var(--text-tertiary);
+  --el-empty-description-color: var(--text-muted);
+  
+  /* 输入框相关变量 */
+  --el-input-bg-color: var(--bg-card);
+  --el-input-text-color: var(--text-primary);
+  --el-input-border-color: var(--border-primary);
+  --el-input-hover-border-color: var(--color-primary);
+  --el-input-focus-border-color: var(--color-primary);
+  --el-input-disabled-bg-color: var(--bg-tertiary);
+  --el-input-disabled-text-color: var(--text-muted);
+  --el-input-disabled-border-color: var(--border-secondary);
+  --el-input-placeholder-color: var(--text-muted);
+  
+  /* 选择器相关变量 */
+  --el-select-bg-color: var(--bg-card);
+  --el-select-text-color: var(--text-primary);
+  --el-select-border-color: var(--border-primary);
+  --el-select-hover-border-color: var(--color-primary);
+  --el-select-focus-border-color: var(--color-primary);
+  --el-select-disabled-bg-color: var(--bg-tertiary);
+  --el-select-disabled-text-color: var(--text-muted);
+  --el-select-disabled-border-color: var(--border-secondary);
+  
+  /* 下拉菜单相关变量 */
+  --el-dropdown-menu-bg-color: var(--bg-card);
+  --el-dropdown-menu-text-color: var(--text-primary);
+  --el-dropdown-menu-border-color: var(--border-primary);
+  --el-dropdown-menu-item-hover-bg-color: var(--bg-hover);
+  --el-dropdown-menu-item-hover-text-color: var(--text-primary);
+}
+
+/* ============================================
+   Element Plus 毛玻璃效果增强
+   ============================================ */
+html.dark {
+  /* 表格毛玻璃效果 */
+  --el-table-bg-color: rgba(66, 69, 73, 0.8);
+  --el-table-header-bg-color: rgba(47, 49, 54, 0.9);
+  --el-table-tr-bg-color: rgba(66, 69, 73, 0.8);
+  --el-table-expanded-cell-bg-color: rgba(47, 49, 54, 0.9);
+  
+  /* 卡片毛玻璃效果 */
+  --el-card-bg-color: rgba(66, 69, 73, 0.8);
+  --el-card-header-bg-color: rgba(47, 49, 54, 0.9);
+  
+  /* 对话框毛玻璃效果 */
+  --el-dialog-bg-color: rgba(66, 69, 73, 0.9);
+  --el-dialog-header-bg-color: rgba(47, 49, 54, 0.95);
+  --el-dialog-footer-bg-color: rgba(66, 69, 73, 0.9);
+  
+  /* 下拉菜单毛玻璃效果 */
+  --el-dropdown-menu-bg-color: rgba(66, 69, 73, 0.9);
+  
+  /* 选择器下拉框毛玻璃效果 */
+  --el-select-dropdown-bg-color: rgba(66, 69, 73, 0.9);
+  
+  /* 输入框毛玻璃效果 */
+  --el-input-bg-color: rgba(66, 69, 73, 0.6);
+  
+  /* 分页毛玻璃效果 */
+  --el-pagination-bg-color: rgba(66, 69, 73, 0.8);
+  --el-pagination-button-bg-color: rgba(66, 69, 73, 0.8);
+}
+
+/* 为Element Plus组件添加毛玻璃效果 */
+html.dark .el-table {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #f0f0f0;
+}
+
+html.dark .el-table__header-wrapper {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(47, 49, 54, 0.9) !important;
+}
+
+html.dark .el-table__header th {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-table__body tr {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(66, 69, 73, 0.8) !important;
+}
+
+html.dark .el-table__body td {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #e8e8e8;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+  padding: 12px 8px;
+}
+
+html.dark .el-table__body tr:hover {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(82, 85, 87, 0.9) !important;
+}
+
+html.dark .el-table__body tr:hover td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-table__body tr.el-table__row--striped {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+html.dark .el-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-card__header {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(47, 49, 54, 0.9) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-dialog {
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  background: rgba(66, 69, 73, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+html.dark .el-dialog__header {
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  background: rgba(47, 49, 54, 0.95) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-dialog__footer {
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  background: rgba(66, 69, 73, 0.9) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-dropdown-menu {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(66, 69, 73, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-select-dropdown {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(66, 69, 73, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-input__inner {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(66, 69, 73, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-input__inner:focus {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.2);
+}
+
+html.dark .el-textarea__inner {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(66, 69, 73, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-textarea__inner:focus {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.2);
+}
+
+html.dark .el-pagination {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html.dark .el-pagination .el-pager li {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-pagination .el-pager li:hover {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(82, 85, 87, 0.9) !important;
+}
+
+html.dark .el-pagination .btn-prev,
+html.dark .el-pagination .btn-next {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(66, 69, 73, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .el-pagination .btn-prev:hover,
+html.dark .el-pagination .btn-next:hover {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(82, 85, 87, 0.9) !important;
+}
+
+/* 标签毛玻璃效果 */
+html.dark .el-tag {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(82, 85, 87, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-tag--success {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(160, 226, 95, 0.2) !important;
+  border: 1px solid rgba(160, 226, 95, 0.3);
+}
+
+html.dark .el-tag--warning {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 235, 59, 0.2) !important;
+  border: 1px solid rgba(255, 235, 59, 0.3);
+}
+
+html.dark .el-tag--danger {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 64, 129, 0.2) !important;
+  border: 1px solid rgba(255, 64, 129, 0.3);
+}
+
+html.dark .el-tag--info {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(0, 180, 255, 0.2) !important;
+  border: 1px solid rgba(0, 180, 255, 0.3);
+}
+
+/* 按钮毛玻璃效果 */
+html.dark .el-button--text,
+html.dark .el-button--link {
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+html.dark .el-button--text:hover,
+html.dark .el-button--link:hover {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(0, 180, 255, 0.1) !important;
+}
+
+/* 加载遮罩毛玻璃效果 */
+html.dark .el-loading-mask {
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  background: rgba(47, 49, 54, 0.8) !important;
+}
+
+/* 空状态毛玻璃效果 */
+html.dark .el-empty {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 
 /* ============================================
    Element Plus Drawer 全局样式覆盖

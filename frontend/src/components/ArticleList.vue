@@ -34,10 +34,6 @@
                 </span>
               </div>
             </div>
-            <span class="article-status published">
-              <i class="fas fa-check-circle"></i>
-              已发布
-            </span>
           </div>
           <div class="article-preview">
             {{ getExcerpt(article.content) }}
@@ -51,11 +47,22 @@
               <i class="fas fa-clock"></i>
               {{ formatDate(article.createdAt) }}
             </span>
+            <span v-if="article.likeCount !== undefined" class="meta-item stats-item like-stats">
+              <i class="fas fa-heart"></i>
+              {{ article.likeCount || 0 }}
+            </span>
+            <span v-if="article.commentCount !== undefined" class="meta-item stats-item comment-stats">
+              <i class="fas fa-comments"></i>
+              {{ article.commentCount || 0 }}
+            </span>
             <button class="read-more-btn" @click.stop="handleArticleClick(article)">
               <i class="fas fa-arrow-right"></i>
-              阅读更多
+              阅读全文
             </button>
           </div>
+        </div>
+        <div class="article-icon">
+          <i :class="getRandomIcon(article)" class="random-icon"></i>
         </div>
       </div>
     </div>
@@ -128,6 +135,49 @@ export default {
       if (!categories) return ''
       const categoryList = categories.split(',').map(c => c.trim())
       return categoryList.slice(0, 2).join(', ') + (categoryList.length > 2 ? '...' : '')
+    },
+    
+    getRandomIcon(article) {
+      // 根据文章ID生成一致的随机图标 - 使用 Font Awesome 4 中确实存在的图标
+      const icons = [
+        'fa fa-rocket', 'fa fa-star', 'fa fa-fire', 'fa fa-bolt',
+        'fa fa-heart', 'fa fa-sun', 'fa fa-moon', 'fa fa-leaf',
+        'fa fa-gift', 'fa fa-globe', 'fa fa-compass', 'fa fa-key',
+        'fa fa-lightbulb-o', 'fa fa-coffee', 'fa fa-gamepad', 'fa fa-music',
+        'fa fa-camera', 'fa fa-film', 'fa fa-bookmark', 'fa fa-flag',
+        'fa fa-bell', 'fa fa-clock-o', 'fa fa-calendar', 'fa fa-bug',
+        'fa fa-code', 'fa fa-database', 'fa fa-desktop', 'fa fa-envelope',
+        'fa fa-exclamation', 'fa fa-eye', 'fa fa-folder', 'fa fa-graduation-cap',
+        'fa fa-home', 'fa fa-info', 'fa fa-laptop', 'fa fa-lock',
+        'fa fa-map-marker', 'fa fa-mobile', 'fa fa-paper-plane', 'fa fa-search',
+        'fa fa-server', 'fa fa-shield', 'fa fa-shopping-cart', 'fa fa-smile-o',
+        'fa fa-tablet', 'fa fa-tags', 'fa fa-thumbs-up', 'fa fa-university',
+        'fa fa-user', 'fa fa-users', 'fa fa-video-camera', 'fa fa-wifi',
+        'fa fa-cube', 'fa fa-cubes', 'fa fa-certificate', 'fa fa-diamond',
+        'fa fa-trophy', 'fa fa-gem', 'fa fa-crown', 'fa fa-flask',
+        'fa fa-magic', 'fa fa-book', 'fa fa-file', 'fa fa-folder-open',
+        'fa fa-download', 'fa fa-upload', 'fa fa-link', 'fa fa-unlink',
+        'fa fa-plus', 'fa fa-minus', 'fa fa-times', 'fa fa-check'
+      ]
+      
+      // 使用更复杂的散列算法，增加随机性
+      let hash = 0
+      const str = article.id.toString()
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i)
+        hash = ((hash << 5) - hash) + char
+        hash = hash & hash // 转换为32位整数
+      }
+      
+      // 添加额外的散列因子
+      const timestamp = article.createdAt ? new Date(article.createdAt).getTime() : 0
+      hash = hash ^ (timestamp >>> 0)
+      
+      // 确保散列值为正数
+      hash = Math.abs(hash)
+      
+      const iconIndex = hash % icons.length
+      return icons[iconIndex]
     }
   }
 }
@@ -169,6 +219,9 @@ export default {
   transition: all var(--transition-normal);
   overflow: hidden;
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .article-item:hover {
@@ -179,19 +232,15 @@ export default {
 }
 
 .article-main {
+  flex: 1;
   padding: 1.25rem 1.5rem;
 }
 
 .article-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
   margin-bottom: 0.75rem;
-  gap: 1rem;
 }
 
 .title-section {
-  flex: 1;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -272,12 +321,35 @@ export default {
   opacity: 0.8;
 }
 
+.stats-item {
+  font-weight: 600;
+}
+
+/* 点赞数图标和文字颜色 - 红色 */
+.like-stats {
+  color: #e74c3c !important;
+}
+
+.like-stats i {
+  color: #e74c3c !important;
+  opacity: 1 !important;
+}
+
+/* 评论数图标和文字颜色 - 亮蓝色 */
+.comment-stats {
+  color: #00bfff !important;
+}
+
+.comment-stats i {
+  color: #00bfff !important;
+  opacity: 1 !important;
+}
+
 .read-more-btn {
-  background: linear-gradient(135deg, rgba(33, 150, 243, 0.9) 0%, rgba(100, 181, 246, 0.8) 100%);
-  backdrop-filter: blur(5px);
-  color: white;
+  background: none;
+  color: #4caf50;
   padding: 0.3rem 0.75rem;
-  border: 1px solid rgba(33, 150, 243, 0.5);
+  border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
   font-weight: 600;
@@ -288,13 +360,12 @@ export default {
   gap: 0.35rem;
   margin-left: auto;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+  text-decoration: none;
 }
 
 .read-more-btn:hover {
-  background: linear-gradient(135deg, rgba(33, 150, 243, 1) 0%, rgba(100, 181, 246, 0.9) 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(33, 150, 243, 0.5);
+  color: #66bb6a;
+  transform: translateX(3px);
 }
 
 .read-more-btn i {
@@ -303,7 +374,7 @@ export default {
 }
 
 .read-more-btn:hover i {
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .category-tags {
@@ -338,5 +409,89 @@ export default {
   background: linear-gradient(135deg, rgba(100, 177, 255, 1) 0%, rgba(144, 202, 249, 0.9) 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(64, 158, 255, 0.5);
+}
+
+.article-icon {
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  margin-right: 1.5rem;
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.article-item:hover .article-icon {
+  transform: scale(1.1) rotate(5deg);
+  border-color: rgba(92, 225, 255, 0.6);
+  box-shadow: 0 8px 25px rgba(92, 225, 255, 0.3);
+}
+
+.random-icon {
+  font-size: 3rem;
+  background: var(--gradient-rainbow);
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+  animation: rainbowShift 3s ease-in-out infinite;
+  transition: all var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.article-item:hover .random-icon {
+  animation: rainbowShift 1.5s ease-in-out infinite;
+  transform: scale(1.1);
+  filter: brightness(1.2);
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes rainbowShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* 移动端响应式 */
+@media (max-width: 768px) {
+  .article-item {
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  
+  .article-main {
+    padding: 1rem;
+  }
+  
+  .article-icon {
+    width: 80px;
+    height: 80px;
+    margin-right: 0;
+    margin-bottom: 0.5rem;
+  }
+  
+  .random-icon {
+    font-size: 2.5rem;
+  }
 }
 </style>

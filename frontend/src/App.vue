@@ -13,7 +13,7 @@
         <div class="nav-dropdown" @mouseenter="showCategoryMenu = true" @mouseleave="showCategoryMenu = false">
           <span class="nav-link" :class="{ active: isCategoryActive }">
             分类
-            <i class="fas fa-caret-down"></i>
+            <i class="fa fa-caret-down"></i>
           </span>
           <div class="dropdown-menu" :class="{ show: showCategoryMenu }">
             <router-link 
@@ -22,7 +22,7 @@
               :to="`/category/${category.dictValue}`" 
               class="dropdown-item"
             >
-              <i class="fas fa-tag"></i> {{ category.dictLabel }}
+              <i :class="getCategoryIcon(category.dictValue)"></i> {{ category.dictLabel }}
             </router-link>
           </div>
         </div>
@@ -30,14 +30,14 @@
         <div class="nav-dropdown" @mouseenter="showFunMenu = true" @mouseleave="showFunMenu = false">
           <span class="nav-link" :class="{ active: isFunActive }">
             趣味
-            <i class="fas fa-caret-down"></i>
+            <i class="fa fa-caret-down"></i>
           </span>
           <div class="dropdown-menu" :class="{ show: showFunMenu }">
             <router-link to="/fun/game2048" class="dropdown-item">
-              <i class="fas fa-gamepad"></i> 2048游戏
+              <i class="fa fa-gamepad"></i> 2048游戏
             </router-link>
             <router-link to="/fun/qrcode" class="dropdown-item">
-              <i class="fas fa-qrcode"></i> 二维码生成器
+              <i class="fa fa-qrcode"></i> 二维码生成器
             </router-link>
           </div>
         </div>
@@ -46,7 +46,7 @@
       
       <!-- 移动端菜单按钮 -->
       <el-button class="mobile-menu-btn" @click="showMobileMenu = true" type="primary" plain circle>
-        <i class="fas fa-bars"></i>
+        <i class="fa fa-bars"></i>
       </el-button>
     </nav>
     
@@ -61,15 +61,15 @@
       
       <div class="custom-mobile-menu">
         <router-link to="/" class="menu-item" @click="showMobileMenu = false">
-          <i class="fas fa-home"></i>
+          <i class="fa fa-home"></i>
           <span>首页</span>
         </router-link>
         
         <div class="menu-group">
           <div class="menu-item" @click="toggleCategoryMenu">
-            <i class="fas fa-folder"></i>
+            <i class="fa fa-folder"></i>
             <span>分类</span>
-            <i class="fas fa-chevron-down arrow" :class="{ open: showCategorySubMenu }"></i>
+            <i class="fa fa-chevron-down arrow" :class="{ open: showCategorySubMenu }"></i>
           </div>
           <div class="sub-menu" v-show="showCategorySubMenu">
             <router-link 
@@ -79,7 +79,7 @@
               class="sub-menu-item"
               @click="showMobileMenu = false"
             >
-              <i class="fas fa-tag"></i>
+              <i :class="getCategoryIcon(category.dictValue)"></i>
               <span>{{ category.dictLabel }}</span>
             </router-link>
           </div>
@@ -87,24 +87,24 @@
         
         <div class="menu-group">
           <div class="menu-item" @click="toggleFunMenu">
-            <i class="fas fa-gamepad"></i>
+            <i class="fa fa-gamepad"></i>
             <span>趣味</span>
-            <i class="fas fa-chevron-down arrow" :class="{ open: showFunSubMenu }"></i>
+            <i class="fa fa-chevron-down arrow" :class="{ open: showFunSubMenu }"></i>
           </div>
           <div class="sub-menu" v-show="showFunSubMenu">
             <router-link to="/fun/game2048" class="sub-menu-item" @click="showMobileMenu = false">
-              <i class="fas fa-th"></i>
+              <i class="fa fa-gamepad"></i>
               <span>2048游戏</span>
             </router-link>
             <router-link to="/fun/qrcode" class="sub-menu-item" @click="showMobileMenu = false">
-              <i class="fas fa-qrcode"></i>
+              <i class="fa fa-qrcode"></i>
               <span>二维码生成器</span>
             </router-link>
           </div>
         </div>
         
         <router-link to="/about" class="menu-item" @click="showMobileMenu = false">
-          <i class="fas fa-info-circle"></i>
+          <i class="fa fa-info-circle"></i>
           <span>关于</span>
         </router-link>
       </div>
@@ -243,6 +243,103 @@ export default {
     },
     toggleFunMenu() {
       this.showFunSubMenu = !this.showFunSubMenu
+    },
+    
+    getCategoryIcon(categoryValue) {
+      // 根据分类值返回合适的图标
+      const iconMap = {
+        'tech': 'fa fa-code',
+        'technology': 'fa fa-laptop',
+        'programming': 'fa fa-code',
+        'web': 'fa fa-globe',
+        'frontend': 'fa fa-desktop',
+        'backend': 'fa fa-server',
+        'database': 'fa fa-database',
+        'mobile': 'fa fa-mobile',
+        'ai': 'fa fa-magic',
+        'artificial': 'fa fa-magic',
+        'machine': 'fa fa-magic',
+        'learning': 'fa fa-graduation-cap',
+        'algorithm': 'fa fa-puzzle-piece',
+        'data': 'fa fa-bar-chart',
+        'security': 'fa fa-shield',
+        'cloud': 'fa fa-cloud',
+        'cloud-computing': 'fa fa-cloud',
+        'computing': 'fa fa-cloud',
+        'architecture': 'fa fa-building',
+        'architect': 'fa fa-building',
+        'system': 'fa fa-sitemap',
+        'microservice': 'fa fa-cubes',
+        'container': 'fa fa-cube',
+        'docker': 'fa fa-cube',
+        'kubernetes': 'fa fa-cubes',
+        'devops': 'fa fa-cogs',
+        'deploy': 'fa fa-rocket',
+        'cicd': 'fa fa-refresh',
+        'monitoring': 'fa fa-line-chart',
+        'tools': 'fa fa-wrench',
+        'tutorial': 'fa fa-book',
+        'guide': 'fa fa-compass',
+        'tips': 'fa fa-lightbulb-o',
+        'life': 'fa fa-heart',
+        'personal': 'fa fa-user',
+        'experience': 'fa fa-star',
+        'thoughts': 'fa fa-comment',
+        'reflection': 'fa fa-eye',
+        'review': 'fa fa-search',
+        'news': 'fa fa-newspaper-o',
+        'update': 'fa fa-refresh',
+        'release': 'fa fa-rocket',
+        'announcement': 'fa fa-bullhorn',
+        'software': 'fa fa-cogs',
+        'engineering': 'fa fa-cogs',
+        'software-engineering': 'fa fa-cogs',
+        'management': 'fa fa-users',
+        'team': 'fa fa-users',
+        'leadership': 'fa fa-user-plus',
+        'culture': 'fa fa-heart',
+        'company': 'fa fa-building-o',
+        'organization': 'fa fa-sitemap',
+        'process': 'fa fa-cogs',
+        'methodology': 'fa fa-tasks',
+        'agile': 'fa fa-refresh',
+        'scrum': 'fa fa-tasks',
+        'kanban': 'fa fa-columns',
+        'project': 'fa fa-folder',
+        'open-source': 'fa fa-github',
+        'community': 'fa fa-users',
+        'meetup': 'fa fa-users',
+        'conference': 'fa fa-microphone',
+        'event': 'fa fa-calendar',
+        'travel': 'fa fa-plane',
+        'photo': 'fa fa-camera',
+        'music': 'fa fa-music',
+        'movie': 'fa fa-film',
+        'game': 'fa fa-gamepad',
+        'sport': 'fa fa-futbol-o',
+        'food': 'fa fa-cutlery',
+        'health': 'fa fa-heartbeat',
+        'fitness': 'fa fa-heart',
+        'design': 'fa fa-paint-brush',
+        'ui': 'fa fa-paint-brush',
+        'ux': 'fa fa-mouse-pointer',
+        'creative': 'fa fa-lightbulb-o',
+        'inspiration': 'fa fa-lightbulb-o',
+        'default': 'fa fa-tag'
+      }
+      
+      // 将分类值转换为小写进行匹配
+      const lowerValue = categoryValue.toLowerCase()
+      
+      // 查找匹配的图标，支持部分匹配
+      for (const [key, icon] of Object.entries(iconMap)) {
+        if (lowerValue.includes(key) || key.includes(lowerValue)) {
+          return icon
+        }
+      }
+      
+      // 如果没有找到匹配的，返回默认图标
+      return iconMap.default
     }
   }
 }

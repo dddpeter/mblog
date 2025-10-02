@@ -365,3 +365,53 @@ Composition API 为 Vue 3 带来了更强大的逻辑复用能力，通过组合
     datetime('now'),
     datetime('now')
 );
+
+-- =============================================
+-- 7. 评论表
+-- =============================================
+CREATE TABLE IF NOT EXISTS comments (
+    id BIGINT PRIMARY KEY NOT NULL,
+    article_id BIGINT NOT NULL,
+    parent_id BIGINT,
+    nickname VARCHAR(50) NOT NULL,
+    avatar VARCHAR(255),
+    content TEXT NOT NULL,
+    like_count INTEGER DEFAULT 0,
+    is_anonymous BOOLEAN DEFAULT 1,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME,
+    FOREIGN KEY (article_id) REFERENCES articles(id),
+    FOREIGN KEY (parent_id) REFERENCES comments(id)
+);
+
+-- =============================================
+-- 8. 评论点赞表
+-- =============================================
+CREATE TABLE IF NOT EXISTS comment_likes (
+    id BIGINT PRIMARY KEY NOT NULL,
+    comment_id BIGINT NOT NULL,
+    nickname VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (comment_id) REFERENCES comments(id),
+    UNIQUE(comment_id, nickname)
+);
+
+-- =============================================
+-- 9. 文章点赞表
+-- =============================================
+CREATE TABLE IF NOT EXISTS article_likes (
+    id BIGINT PRIMARY KEY NOT NULL,
+    article_id BIGINT NOT NULL,
+    nickname VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (article_id) REFERENCES articles(id),
+    UNIQUE(article_id, nickname)
+);
+
+-- =============================================
+-- 10. 添加评论相关索引
+-- =============================================
+CREATE INDEX IF NOT EXISTS idx_comments_article_id ON comments(article_id);
+CREATE INDEX IF NOT EXISTS idx_comments_parent_id ON comments(parent_id);
+CREATE INDEX IF NOT EXISTS idx_comment_likes_comment_id ON comment_likes(comment_id);
+CREATE INDEX IF NOT EXISTS idx_article_likes_article_id ON article_likes(article_id);

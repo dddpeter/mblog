@@ -150,6 +150,31 @@ export const articleAPI = {
    */
   deleteArticle(id) {
     return apiClient.delete(`/articles/${id}`)
+  },
+
+  /**
+   * 分页获取已发布文章并包含热度和评论数统计
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getPublishedArticlesPageWithStats(current, size) {
+    return apiClient.get('/articles/published/page/stats', {
+      params: { current, size }
+    })
+  },
+
+  /**
+   * 分页获取指定分类的文章并包含热度和评论数统计
+   * @param {string} category - 分类值
+   * @param {number} current - 当前页码（从1开始）
+   * @param {number} size - 每页大小
+   * @returns {Promise} 分页数据响应
+   */
+  getArticlesByCategoryPageWithStats(category, current, size) {
+    return apiClient.get('/articles/category/page/stats', {
+      params: { category, current, size }
+    })
   }
 }
 

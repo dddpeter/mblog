@@ -24,6 +24,18 @@
           
           <h1 class="article-title">{{ article.title }}</h1>
           
+          <!-- 文章分类标签 -->
+          <div v-if="article.categories" class="article-categories">
+            <span 
+              v-for="label in getCategoryLabels(article.categories)" 
+              :key="label"
+              class="category-tag"
+              @click="goToCategory(getCategoryValue(label))"
+            >
+              {{ label }}
+            </span>
+          </div>
+          
           <div class="article-meta">
             <div class="meta-item">
               <span class="meta-label">作者：</span>
@@ -58,14 +70,6 @@
           <div class="content" v-html="formattedContent"></div>
         </div>
         
-        <!-- 文章底部标签 -->
-        <div class="article-footer">
-          <div class="tags">
-            <span class="tag">Java</span>
-            <span class="tag">前端开发</span>
-            <span class="tag">全栈开发</span>
-          </div>
-        </div>
         
         <!-- 移动端相关文章 -->
         <div class="related-articles mobile-only">
@@ -104,21 +108,30 @@
         </div>
       </div>
     </div>
+    
+    <!-- 评论区域 -->
+    <CommentSection v-if="article" :article-id="article.id" />
   </div>
 </template>
 
 <script>
 import { articleAPI } from '@api/article.js'
 import { userAPI } from '@api/user.js'
+import { dictAPI } from '@api/dict.js'
+import CommentSection from '@/components/CommentSection.vue'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/vs2015.css'
 
 export default {
   name: 'ArticleDetail',
+  components: {
+    CommentSection
+  },
   data() {
     return {
       article: null,
       users: [],
+      categories: [],
       loading: true,
       error: null,
       relatedArticles: []
@@ -158,6 +171,7 @@ export default {
   async mounted() {
     await this.loadArticle()
     await this.loadUsers()
+    await this.loadCategories()
     await this.loadRelatedArticles()
     this.highlightCode()
   },
@@ -210,17 +224,55 @@ export default {
       }
     },
     
+    async loadCategories() {
+      try {
+        const response = await dictAPI.getArticleCategories()
+        if (response.data.success) {
+          this.categories = response.data.data
+        }
+      } catch (error) {
+        console.error('加载分类失败:', error)
+      }
+    },
+    
     async loadRelatedArticles() {
       try {
         const response = await articleAPI.getAllArticles()
         if (response.data.success) {
-          // 获取除当前文章外的其他已发布文章作为相关文章
-          this.relatedArticles = response.data.data
-            .filter(article => 
-              article.id !== this.article?.id && 
-              article.status === 'PUBLISHED'
+          // 获取当前文章的分类
+          const currentArticleCategories = this.article?.categories ? 
+            this.article.categories.split(',').map(c => c.trim()) : []
+          
+          // 获取除当前文章外的其他已发布文章
+          const allArticles = response.data.data.filter(article => 
+            article.id !== this.article?.id && 
+            article.status === 'PUBLISHED'
+          )
+          
+          // 优先选择相同分类的文章
+          let relatedArticles = []
+          
+          if (currentArticleCategories.length > 0) {
+            // 查找有相同分类的文章
+            relatedArticles = allArticles.filter(article => {
+              if (!article.categories) return false
+              const articleCategories = article.categories.split(',').map(c => c.trim())
+              return articleCategories.some(category => 
+                currentArticleCategories.includes(category)
+              )
+            })
+          }
+          
+          // 如果相同分类的文章不足5个，补充其他已发布文章
+          if (relatedArticles.length < 5) {
+            const remainingArticles = allArticles.filter(article => 
+              !relatedArticles.some(related => related.id === article.id)
             )
-            .slice(0, 3) // 只显示3篇相关文章
+            relatedArticles = [...relatedArticles, ...remainingArticles]
+          }
+          
+          // 限制最多5篇相关文章
+          this.relatedArticles = relatedArticles.slice(0, 5)
         }
       } catch (error) {
         console.error('加载相关文章失败:', error)
@@ -249,6 +301,25 @@ export default {
         'ARCHIVED': '已归档'
       }
       return statusMap[status] || status
+    },
+    
+    getCategoryLabels(categories) {
+      if (!categories) return []
+      const categoryList = categories.split(',').map(c => c.trim())
+      return categoryList.map(categoryValue => {
+        const category = this.categories.find(c => c.dictValue === categoryValue)
+        return category ? category.dictLabel : categoryValue
+      })
+    },
+    
+    getCategoryValue(label) {
+      const category = this.categories.find(c => c.dictLabel === label)
+      return category ? category.dictValue : label
+    },
+    
+    goToCategory(categoryValue) {
+      // 跳转到分类页面
+      this.$router.push(`/category/${categoryValue}`)
     },
     
     shareArticle() {
@@ -306,5 +377,43 @@ export default {
 
 .mobile-only {
   display: none;
+}
+
+/* 文章分类标签样式 */
+.article-categories {
+  margin: 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.category-tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: rgba(151, 220, 153, 0.2);
+  color: #97dc99;
+  border: 1px solid rgba(151, 220, 153, 0.3);
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  user-select: none;
+}
+
+.category-tag:hover {
+  background: rgba(151, 220, 153, 0.3);
+  color: #ffffff;
+  border-color: #97dc99;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(151, 220, 153, 0.3);
+}
+
+.category-tag:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(151, 220, 153, 0.3);
 }
 </style>

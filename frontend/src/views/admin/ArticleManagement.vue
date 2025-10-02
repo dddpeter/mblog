@@ -51,9 +51,18 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="作者" width="120">
+        <el-table-column label="作者/时间" width="180">
           <template #default="{ row }">
-            {{ getAuthorName(row.authorId) }}
+            <div class="author-time-cell">
+              <div class="author">
+                <el-icon><User /></el-icon>
+                <span>{{ getAuthorName(row.authorId) }}</span>
+              </div>
+              <div class="time">
+                <el-icon><Clock /></el-icon>
+                <span>{{ formatDate(row.createdAt) }}</span>
+              </div>
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="分类" width="150">
@@ -76,11 +85,6 @@
             <el-tag :type="getStatusType(row.status)">
               {{ getStatusText(row.status) }}
             </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
         <el-table-column label="操作" fixed="right" min-width="210px" >
@@ -200,7 +204,7 @@
 </template>
 
 <script>
-import { Plus, Search } from '@element-plus/icons-vue'
+import { Plus, Search, User, Clock } from '@element-plus/icons-vue'
 import { articleAPI } from '@api/article.js'
 import { userAPI } from '@api/user.js'
 import { dictAPI } from '@api/dict.js'
@@ -210,7 +214,9 @@ export default {
   name: 'ArticleManagement',
   components: {
     Plus,
-    Search
+    Search,
+    User,
+    Clock
   },
   data() {
     return {
@@ -513,15 +519,20 @@ export default {
 }
 
 .title {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   font-weight: 600;
-  color: #e5eaf3;
+  color: #ffffff;
   font-size: 14px;
+  line-height: 1.5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .content-preview {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   font-size: 12px;
-  color: #a3a6ad;
-  line-height: 1.4;
+  color: #c0c4cc;
+  line-height: 1.6;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 
@@ -532,10 +543,46 @@ export default {
 }
 
 .no-category {
-  color: #a3a6ad;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  color: #909399;
   font-style: italic;
   font-size: 12px;
+  line-height: 1.4;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
+.author-time-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.author,
+.time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.author {
+  color: #ffffff;
+  font-weight: 500;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.time {
+  color: #c0c4cc;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.author .el-icon,
+.time .el-icon {
+  font-size: 12px;
+  opacity: 0.7;
+}
 
 </style>

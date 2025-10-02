@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.dddpeter.app.entity.Article;
 import com.dddpeter.app.entity.Article.ArticleStatus;
+import com.dddpeter.app.entity.ArticleWithStats;
 import com.dddpeter.app.repository.ArticleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -174,5 +175,35 @@ public class ArticleService {
         
         queryWrapper.orderByDesc("created_at");
         return articleMapper.selectPage(page, queryWrapper);
+    }
+    
+    /**
+     * 分页查询已发布文章并包含热度和评论数统计
+     */
+    public List<ArticleWithStats> getPublishedArticlesWithStats(int current, int size) {
+        int offset = (current - 1) * size;
+        return articleMapper.findPublishedArticlesWithStats(ArticleStatus.PUBLISHED, offset, size);
+    }
+    
+    /**
+     * 分页查询指定分类的文章并包含热度和评论数统计
+     */
+    public List<ArticleWithStats> getArticlesByCategoryWithStats(String category, int current, int size) {
+        int offset = (current - 1) * size;
+        return articleMapper.findArticlesByCategoryWithStats(ArticleStatus.PUBLISHED, category, offset, size);
+    }
+    
+    /**
+     * 获取已发布文章总数
+     */
+    public Long getPublishedArticlesCount() {
+        return articleMapper.countPublishedArticles(ArticleStatus.PUBLISHED);
+    }
+    
+    /**
+     * 获取指定分类的已发布文章总数
+     */
+    public Long getPublishedArticlesCountByCategory(String category) {
+        return articleMapper.countPublishedArticlesByCategory(ArticleStatus.PUBLISHED, category);
     }
 }

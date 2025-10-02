@@ -37,10 +37,13 @@ public class SecurityConfig {
                     "/api/articles/published",
                     "/api/articles/page",
                     "/api/articles/published/page",
+                    "/api/articles/published/page/stats",
                     "/api/articles/search",
                     "/api/articles/search/page",
                     "/api/articles/category/page",
+                    "/api/articles/category/page/stats",
                     "/api/articles/categories/page",
+                    "/api/articles/stats",
                     "/api/articles/*").permitAll()
                 // 字典查询接口无需认证（GET 请求）
                 .antMatchers(org.springframework.http.HttpMethod.GET, 
@@ -50,6 +53,12 @@ public class SecurityConfig {
                     "/api/dict/data",
                     "/api/dict/data/*",
                     "/api/dict/data/type/*").permitAll()
+                // 用户查询接口无需认证（GET 请求）- 用于显示文章作者信息
+                .antMatchers(org.springframework.http.HttpMethod.GET, 
+                    "/api/users",
+                    "/api/users/*").permitAll()
+                // 评论相关接口无需认证（允许匿名评论和点赞）
+                .antMatchers("/api/comments/**").permitAll()
                 // 其他字典操作需要认证（POST、PUT、DELETE）
                 .antMatchers("/api/dict/**").hasAnyRole("USER", "ADMIN")
                 // 其他文章操作需要认证（POST、PUT、DELETE）

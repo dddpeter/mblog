@@ -2,6 +2,7 @@ package com.dddpeter.app.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.dddpeter.app.entity.Article;
+import com.dddpeter.app.entity.ArticleWithStats;
 import com.dddpeter.app.service.ArticleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -320,6 +321,64 @@ public class ArticleController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(createErrorResponse("获取文章统计失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询已发布文章并包含热度和评论数统计
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/published/page/stats")
+    public ResponseEntity<Map<String, Object>> getPublishedArticlesPageWithStats(
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            List<ArticleWithStats> articles = articleService.getPublishedArticlesWithStats(current, size);
+            long total = articleService.getPublishedArticlesCount();
+            long totalPages = (total + size - 1) / size;
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", articles);
+            response.put("current", current);
+            response.put("size", size);
+            response.put("total", total);
+            response.put("pages", totalPages);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取文章列表失败: " + e.getMessage()));
+        }
+    }
+    
+    /**
+     * 分页查询指定分类的文章并包含热度和评论数统计
+     * @param category 分类值
+     * @param current 当前页码（从1开始）
+     * @param size 每页大小
+     */
+    @GetMapping("/category/page/stats")
+    public ResponseEntity<Map<String, Object>> getArticlesByCategoryPageWithStats(
+            @RequestParam String category,
+            @RequestParam(defaultValue = "1") int current,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            List<ArticleWithStats> articles = articleService.getArticlesByCategoryWithStats(category, current, size);
+            long total = articleService.getPublishedArticlesCountByCategory(category);
+            long totalPages = (total + size - 1) / size;
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", articles);
+            response.put("current", current);
+            response.put("size", size);
+            response.put("total", total);
+            response.put("pages", totalPages);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(createErrorResponse("获取分类文章列表失败: " + e.getMessage()));
         }
     }
     

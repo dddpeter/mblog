@@ -78,7 +78,7 @@ export default {
     async loadArticles() {
       this.loading = true
       try {
-        const response = await articleAPI.getPublishedArticlesPage(this.currentPage, this.pageSize)
+        const response = await articleAPI.getPublishedArticlesPageWithStats(this.currentPage, this.pageSize)
         if (response.data.success) {
           this.articles = response.data.data
           this.totalPages = response.data.pages
